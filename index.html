@@ -4,93 +4,167 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>新春開運拉霸</title>
-<meta name="claude:search" content="新春抽獎活動用的網頁拉霸機：按「拉一把」讓三個轉輪轉動，停下後顯示抽中的獎項與兌換碼，每支手機有固定抽獎次數。酒紅色底、金色與米白色的春節風格，轉輪上是寫著光、美、福、春、囍的金幣，下方列出獎項一覽與兌換說明。">
+<meta name="claude:search" content="新春抽獎活動用的網頁拉霸機：按「拉一把」讓三個轉輪轉動，停下後以紅包樣式顯示抽中的獎項與兌換碼，每支手機有固定抽獎次數。酒紅色底配金箔字、搖晃的紅燈籠、梅花枝與祥雲紋，轉輪上是浮雕金幣，寫著光、美、福、春、囍，下方列出獎項一覽與兌換說明。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#5c0f17;--bg2:#3d0910;--panel:#7a1a22;--gold:#e9c98b;--gold2:#b8894a;--cream:#f6ecd8;--ink:#f6ecd8;--wine:#6e0f18;--c:clamp(92px,24vw,150px)}
+:root{color-scheme:dark;--bg:#5a0c15;--bg2:#2f050b;--wine:#7a1420;--red:#c8222e;--gold:#e8c27a;--gold-hi:#fff1c9;--gold-lo:#a87a3a;--cream:#fbf3e2;--ink:#f8ecd6;--c:clamp(96px,24vw,150px)
+  ;--foil:linear-gradient(100deg,#b8873f 0%,#f7dc9a 22%,#fff5d6 32%,#e0b468 48%,#a8762f 62%,#f2d08a 80%,#c9974a 100%)}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg2)}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#7a1820 0,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+html{background:var(--bg2);overflow-x:clip}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh;position:relative;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80'%3E%3Cg fill='none' stroke='%23e8c27a' stroke-opacity='.07' stroke-width='2'%3E%3Cpath d='M10 50c0-10 14-12 18-4 2-12 22-12 24 0 6-6 16-2 14 6M70 20c0-8 11-10 14-3 2-10 18-10 19 0 5-5 13-2 11 5'/%3E%3Ccircle cx='28' cy='46' r='3'/%3E%3Ccircle cx='84' cy='17' r='3'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 60% at 50% 0,#8c1c26 0,transparent 70%),
+    radial-gradient(ellipse at 50% 120%,#1e0307,transparent 60%),
+    var(--bg)}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.serif{font-family:"Noto Serif TC",serif}
-header{text-align:center;padding:40px 16px 12px}
-.brand{margin:0;color:var(--gold);font:500 14px/1 "Noto Serif TC",serif;letter-spacing:.35em}
-h1{margin:14px 0 0;font:900 clamp(38px,9vw,64px)/1.1 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.04em;text-shadow:0 3px 0 rgba(0,0,0,.25)}
-.sub{margin:10px 0 0;font-size:17px}
-main{max-width:640px;margin:0 auto;padding:16px}
+
+/* decorations */
+.lantern{position:absolute;top:0;width:clamp(54px,12vw,88px);transform-origin:50% 0;animation:swing 4s ease-in-out infinite alternate;pointer-events:none;z-index:1;filter:drop-shadow(0 10px 18px rgba(255,80,60,.35))}
+.lantern.l{left:clamp(6px,5vw,60px)}
+.lantern.r{right:clamp(6px,5vw,60px);animation-delay:-2s;width:clamp(46px,10vw,74px)}
+@keyframes swing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.plum{position:absolute;pointer-events:none;width:clamp(140px,30vw,300px);opacity:.95}
+.plum.tl{top:min(46vh,380px);left:-30px}
+.plum.br{bottom:120px;right:-30px;transform:scaleX(-1)}
+
+header{position:relative;z-index:2;text-align:center;padding:44px 16px 8px}
+.brand{display:inline-flex;align-items:center;gap:12px;margin:0;color:var(--gold);font:500 14px/1 "Noto Serif TC",serif;letter-spacing:.32em}
+.brand::before,.brand::after{content:"";width:36px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.brand::after{transform:scaleX(-1)}
+h1{margin:16px 0 0;font:900 clamp(42px,10.5vw,72px)/1.1 "Noto Serif TC",serif;letter-spacing:.05em;
+  background:var(--foil);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #3a060c) drop-shadow(0 0 22px rgba(232,194,122,.3));animation:foil 6s linear infinite}
+@keyframes foil{to{background-position:-220% 0}}
+.sub{margin:12px 0 0;font:500 18px/1.5 "Noto Serif TC",serif;color:var(--cream)}
+.sub b{color:var(--gold)}
+
+main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px 16px}
+
+/* cabinet */
 .stage{display:flex;align-items:center;justify-content:center}
-.cab{width:100%;background:linear-gradient(180deg,#8a2029,var(--wine));border:3px solid var(--gold);border-radius:30px;padding:18px;box-shadow:0 0 0 8px rgba(0,0,0,.18),0 24px 50px rgba(0,0,0,.45)}
-.dots{display:flex;justify-content:center;gap:12px;margin:0 0 14px}
-.dots i{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(233,201,139,.8);animation:bl 1.2s steps(1) infinite}
-.dots i:nth-child(even){animation-delay:.6s}
-@keyframes bl{50%{background:#8a5f3a;box-shadow:none}}
-.go .dots i{animation-duration:.25s}
-.window{background:#2a0509;border:3px solid var(--gold2);border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;box-shadow:inset 0 4px 14px #000}
-.reel{height:var(--c);overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#cfc1a6,var(--cream) 22%,var(--cream) 78%,#cfc1a6);position:relative}
-.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,20,10,.35),transparent 25%,transparent 75%,rgba(60,20,10,.35));pointer-events:none}
+.cab{position:relative;width:100%;padding:5px;border-radius:34px;background:var(--foil);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 60px rgba(232,194,122,.18)}
+.cab-in{position:relative;border-radius:30px;padding:46px 18px 18px;background:radial-gradient(ellipse at 50% 0,#a82430,#7a1420 55%,#5e0d17);box-shadow:inset 0 0 0 2px rgba(255,241,201,.25),inset 0 -10px 30px rgba(0,0,0,.3)}
+.crest{position:absolute;left:50%;top:-34px;width:68px;height:68px;margin-left:-34px;transform:rotate(45deg);border-radius:8px;background:linear-gradient(135deg,#e0333f,#a5141f);border:4px solid #f0cf8a;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.15);display:grid;place-items:center;z-index:3}
+.crest span{transform:rotate(-45deg);font:900 34px/1 "Noto Serif TC",serif;color:#f6d48e;text-shadow:0 2px 0 #6e0c14}
+.corner{position:absolute;width:46px;opacity:.85}
+.corner.a{left:10px;top:10px}.corner.b{right:10px;top:10px;transform:scaleX(-1)}
+.dots{display:flex;justify-content:center;gap:clamp(8px,2.4vw,14px);margin:0 0 16px}
+.dots i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffe2a0 45%,#d9a040);box-shadow:0 0 10px 2px rgba(255,214,128,.7);animation:chase 1.6s infinite}
+@keyframes chase{0%,60%{opacity:1}30%{opacity:.25;box-shadow:none}}
+.go .dots i{animation-duration:.4s}
+.window{position:relative;padding:4px;border-radius:20px;background:var(--foil)}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;border-radius:17px;background:#250408;box-shadow:inset 0 6px 16px #000}
+.reel{height:var(--c);overflow:hidden;border-radius:12px;position:relative;background:linear-gradient(180deg,#d8c7a6,var(--cream) 24%,#fffaf0 50%,var(--cream) 76%,#d8c7a6)}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(70,25,10,.38),transparent 26%,transparent 70%,rgba(70,25,10,.32)),linear-gradient(100deg,rgba(255,255,255,.55) 0 8%,transparent 30%)}
+.payline{position:absolute;left:-10px;right:-10px;top:50%;height:0;pointer-events:none}
+.payline::before,.payline::after{content:"";position:absolute;top:-9px;border:9px solid transparent}
+.payline::before{left:0;border-left:12px solid var(--gold-hi)}
+.payline::after{right:0;border-right:12px solid var(--gold-hi)}
 .strip{will-change:transform}
-.spinning .strip{filter:blur(1.2px)}
+.spinning .strip{filter:blur(1.4px)}
 .cell{height:var(--c);display:grid;place-items:center}
-.coin{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:900 calc(var(--c)*.38)/1 "Noto Serif TC",serif;color:#5c0f17;background:radial-gradient(circle at 38% 32%,#fff6df,#f0d9a6 45%,#c99a55 100%);box-shadow:0 6px 12px rgba(60,20,10,.35),inset 0 -4px 8px rgba(120,70,20,.35),inset 0 0 0 3px rgba(184,137,74,.5)}
-.coin.red{color:#f3d48c;background:radial-gradient(circle at 38% 32%,#e0444e,#b3202b 55%,#7a0f18)}
-.hit .coin{animation:pop .5s ease-in-out infinite alternate}
-@keyframes pop{to{transform:scale(1.08);box-shadow:0 0 24px #ffe7a8,inset 0 0 0 3px #fff}}
-.pull{display:block;width:100%;margin-top:16px;min-height:64px;border:0;border-radius:16px;background:linear-gradient(180deg,#efe2c8,#cdb994);color:var(--wine);font:900 26px/1 "Noto Serif TC",serif;letter-spacing:.6em;padding-left:.6em;box-shadow:0 6px 0 #8e7650,inset 0 2px 0 #fff}
-.pull:active{transform:translateY(4px);box-shadow:0 2px 0 #8e7650}
-.pull:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.left{margin:12px 0 0;text-align:center;color:var(--gold)}
-.lever{flex:none;width:48px;height:280px;margin-left:10px;position:relative;border:0;background:none;padding:0}
-.lever .rod{position:absolute;left:19px;top:40px;width:10px;height:180px;border-radius:5px;background:linear-gradient(90deg,#9a9a9a,#f2f2f2,#8a8a8a);transform-origin:50% 100%;transition:transform .3s ease}
-.lever .ball{position:absolute;left:-14px;top:-24px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8f8f,#d92b33 50%,#7a0f18)}
-.lever .box{position:absolute;left:8px;top:212px;width:32px;height:52px;border:3px solid var(--gold);border-radius:8px;background:#2a0509}
+
+/* coins */
+.coin{position:relative;width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:900 calc(var(--c)*.36)/1 "Noto Serif TC",serif;color:#7a1420;
+  background:radial-gradient(circle at 50% 50%,#f8e2ae 0 52%,#d9ab5f 53% 55%,#f6dc9f 56% 70%,#b98336 71% 74%,#f1d28f 75% 100%);
+  box-shadow:0 8px 14px rgba(70,25,10,.35),inset 0 -6px 10px rgba(130,80,25,.45),inset 0 4px 8px rgba(255,250,230,.8);text-shadow:0 1px 0 rgba(255,245,215,.9),0 -1px 0 rgba(90,20,20,.35)}
+.coin::after{content:"";position:absolute;left:18%;top:10%;width:40%;height:24%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.75),transparent);transform:rotate(-20deg);pointer-events:none}
+.coin.red{color:#ffdc8f;text-shadow:0 1px 0 #5c0810;
+  background:radial-gradient(circle at 50% 50%,#d52c38 0 52%,#f0c777 53% 55%,#b5182a 56% 70%,#f0c777 71% 74%,#9a1220 75% 100%);box-shadow:0 8px 14px rgba(70,25,10,.35),inset 0 -6px 10px rgba(60,0,10,.5),inset 0 4px 8px rgba(255,170,160,.5)}
+.hit .coin{animation:pop .55s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,241,201,.8),0 0 30px 6px #ffd98a}}
+
+/* button */
+.pull{position:relative;overflow:hidden;display:block;width:100%;margin-top:18px;min-height:66px;border:0;border-radius:18px;background:linear-gradient(180deg,#fff0c4,#ecc777 45%,#c99441 100%);color:#6e0f18;font:900 26px/1 "Noto Serif TC",serif;letter-spacing:.6em;padding-left:.6em;box-shadow:0 6px 0 #8a5a22,0 12px 20px rgba(0,0,0,.35),inset 0 2px 0 #fffbe8}
+.pull::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-40%}100%{left:130%}}
+.pull:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5a22}
+.pull:disabled{filter:grayscale(.55) brightness(.8);cursor:not-allowed;transform:none}
+.pull:disabled::after{display:none}
+.left{margin:14px 0 0;text-align:center;font:500 16px "Noto Serif TC",serif;color:var(--gold)}
+.left b{font-size:22px;color:var(--gold-hi)}
+
+.lever{flex:none;width:50px;height:300px;margin-left:8px;position:relative;border:0;background:none;padding:0}
+.lever .rod{position:absolute;left:20px;top:46px;width:10px;height:190px;border-radius:5px;background:linear-gradient(90deg,#a7a7a7,#fafafa,#8f8f8f);transform-origin:50% 100%;transition:transform .3s ease}
+.lever .ball{position:absolute;left:-15px;top:-30px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb0a8,#e02a35 45%,#7a0c16);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.lever .box{position:absolute;left:6px;top:226px;width:38px;height:56px;border-radius:10px;background:var(--foil);box-shadow:inset 0 0 0 3px #7a1420}
 .lever.down .rod{transform:scaleY(-.5)}
 .lever:disabled{cursor:default}
-h2{text-align:center;font:900 26px/1.2 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.2em;margin:40px 0 16px}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:grid;grid-template-columns:52px 64px 1fr;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid rgba(233,201,139,.35)}
-.list .coin{width:48px;font-size:22px;box-shadow:none}
-.list .lv{font:700 19px "Noto Serif TC",serif;color:var(--gold)}
-.list .t{font-size:18px}
-.list .pct{display:block;font-size:13px;opacity:.65}
-.terms{margin:20px 0 0;font-size:15px;opacity:.85}
-.mine{margin:24px 0 0;border:2px solid var(--gold);border-radius:18px;padding:18px;text-align:center;background:rgba(0,0,0,.18)}
+
+/* my prize */
+.mine{position:relative;margin:28px 0 0;padding:22px 18px;text-align:center;border-radius:22px;background:linear-gradient(180deg,rgba(255,241,201,.1),rgba(255,241,201,.03));border:1px solid rgba(232,194,122,.55)}
 .mine[hidden]{display:none}
 .mine p{margin:0}
-.code{display:inline-block;margin:10px 0;padding:6px 16px;border:2px dashed var(--gold);border-radius:10px;font:700 22px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--cream)}
-.test{display:block;margin:28px auto 0;min-height:44px;padding:0 18px;border:1px dashed rgba(233,201,139,.6);border-radius:10px;background:none;color:var(--gold);font-size:14px}
-footer{text-align:center;font-size:13px;opacity:.6;padding:24px 16px 36px}
-.modal{position:fixed;inset:0;display:none;place-items:center;padding:16px;background:rgba(20,0,4,.75);z-index:9}
+.mine .k{font:500 15px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.2em}
+.mine .p{font:900 24px/1.35 "Noto Serif TC",serif;margin:6px 0 0}
+.code{display:inline-block;margin:12px 0 8px;padding:8px 18px;border-radius:12px;background:#2a0509;border:1.5px dashed var(--gold);font:700 22px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--gold-hi)}
+.mine small{display:block;font-size:14px;opacity:.8}
+
+/* prize list */
+h2{display:flex;align-items:center;justify-content:center;gap:14px;margin:52px 0 20px;font:900 28px/1.2 "Noto Serif TC",serif;letter-spacing:.2em;color:var(--gold)}
+h2::before,h2::after{content:"";width:48px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M0 6h34' stroke='%23e8c27a' stroke-width='1.5'/%3E%3Cpath d='M40 1l5 5-5 5-5-5z' fill='%23e8c27a'/%3E%3C/svg%3E") center/contain no-repeat}
+h2::after{transform:scaleX(-1)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{display:grid;grid-template-columns:56px 60px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:rgba(255,241,201,.05);border:1px solid rgba(232,194,122,.28)}
+.list li.top{background:linear-gradient(100deg,rgba(232,194,122,.24),rgba(232,194,122,.06));border-color:var(--gold);box-shadow:0 0 24px rgba(232,194,122,.15)}
+.list .coin{width:56px;font-size:25px;box-shadow:0 4px 8px rgba(0,0,0,.3),inset 0 -3px 6px rgba(130,80,25,.45)}
+.list .lv{font:900 19px "Noto Serif TC",serif;color:var(--gold)}
+.list .t{font-size:17px;line-height:1.45}
+.list .pct{display:block;font-size:13px;opacity:.6}
+.terms{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.2);font-size:15px;line-height:1.7;color:rgba(248,236,214,.85)}
+.test{display:block;margin:28px auto 0;min-height:44px;padding:0 18px;border:1px dashed rgba(232,194,122,.6);border-radius:10px;background:none;color:var(--gold);font-size:14px}
+footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif TC",serif;color:rgba(232,194,122,.7);padding:28px 16px 40px;letter-spacing:.1em}
+
+/* red envelope result */
+.modal{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:radial-gradient(circle,rgba(60,5,12,.75),rgba(15,0,3,.9));z-index:9}
 .modal.show{display:grid}
-.card{position:relative;width:min(100%,380px);background:linear-gradient(180deg,#8a2029,var(--wine));border:3px solid var(--gold);border-radius:24px;padding:28px 22px 22px;text-align:center;animation:in .4s cubic-bezier(.2,1.4,.4,1)}
-@keyframes in{from{transform:scale(.7);opacity:0}}
-.card .coin{width:96px;margin:0 auto;font-size:44px}
-.card .kicker{margin:16px 0 0;color:var(--gold);font:700 18px "Noto Serif TC",serif;letter-spacing:.2em}
-.card h3{margin:6px 0 0;font:900 28px/1.3 "Noto Serif TC",serif}
-.card .how{font-size:14px;opacity:.85;margin:4px 0 16px}
-.card .pull{margin-top:0;font-size:20px;letter-spacing:.2em;padding-left:.2em;min-height:52px}
-.spark{position:fixed;top:-20px;width:8px;height:14px;border-radius:2px;pointer-events:none;z-index:10;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media(max-width:520px){.lever{display:none}.cab{padding:14px;border-radius:24px}.list li{grid-template-columns:48px 56px 1fr;gap:10px}}
-@media(prefers-reduced-motion:reduce){.dots i,.hit .coin,.card{animation:none}.spark{display:none}}
+.card{position:relative;width:min(100%,360px);padding:212px 24px 26px;border-radius:26px;text-align:center;overflow:hidden;background:linear-gradient(180deg,#d42a36,#a3121f);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,150,.35);animation:in .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes in{from{transform:translateY(40px) scale(.8);opacity:0}}
+.card::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:140px;border-radius:0 0 50% 50%/0 0 70% 70%;background:linear-gradient(180deg,#e33a46,#bb1a27);box-shadow:0 6px 12px rgba(80,0,10,.45)}
+.card .seal{position:absolute;left:50%;top:92px;margin-left:-50px;width:100px;font-size:46px;z-index:1}
+.card .kicker{margin:0;color:var(--gold-hi);font:700 17px "Noto Serif TC",serif;letter-spacing:.25em}
+.card h3{margin:8px 0 0;font:900 28px/1.3 "Noto Serif TC",serif;color:#fff6e0}
+.card .code{background:rgba(60,0,10,.35);border-color:#ffdc8f}
+.card .how{font-size:14px;color:#ffe8c2;margin:4px 0 18px}
+.card .pull{margin-top:0;font-size:20px;letter-spacing:.3em;padding-left:.3em;min-height:54px}
+.card .pull::after{display:none}
+.bit{position:fixed;top:-24px;pointer-events:none;z-index:10;animation:fall linear forwards}
+.bit.c{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff2c6,#e1b45e 60%,#a8742c)}
+.bit.p{width:12px;height:12px;border-radius:60% 0 60% 0}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+
+@media(max-width:520px){.lever{display:none}.cab-in{padding:42px 12px 14px}.reels{gap:5px;padding:6px}.list li{grid-template-columns:48px 52px minmax(0,1fr);gap:10px;padding:10px 12px}.list .coin{width:48px;font-size:22px}.plum.tl{display:none}.corner{width:34px}}
+@media(prefers-reduced-motion:reduce){.lantern,h1,.dots i,.hit .coin,.pull::after,.card{animation:none}.bit{display:none}}
 </style>
 </head>
 <body>
+<svg class="lantern l" viewBox="0 0 80 170" aria-hidden="true"><line x1="40" y1="0" x2="40" y2="30" stroke="#e8c27a" stroke-width="2"/><rect x="26" y="28" width="28" height="10" rx="3" fill="#e8c27a"/><ellipse cx="40" cy="80" rx="36" ry="44" fill="#d42230"/><ellipse cx="40" cy="80" rx="36" ry="44" fill="url(#lg)"/><g fill="none" stroke="#8c0f18" stroke-width="2" opacity=".6"><ellipse cx="40" cy="80" rx="22" ry="44"/><ellipse cx="40" cy="80" rx="8" ry="44"/></g><rect x="26" y="120" width="28" height="10" rx="3" fill="#e8c27a"/><text x="40" y="92" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="30" fill="#f6d48e">春</text><g stroke="#e8c27a" stroke-width="2"><line x1="34" y1="130" x2="32" y2="166"/><line x1="40" y1="130" x2="40" y2="168"/><line x1="46" y1="130" x2="48" y2="166"/></g><defs><radialGradient id="lg" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a6a" stop-opacity=".7"/><stop offset=".6" stop-color="#d42230" stop-opacity="0"/><stop offset="1" stop-color="#6e0a12" stop-opacity=".6"/></radialGradient></defs></svg>
+<svg class="lantern r" viewBox="0 0 80 170" aria-hidden="true"><line x1="40" y1="0" x2="40" y2="30" stroke="#e8c27a" stroke-width="2"/><rect x="26" y="28" width="28" height="10" rx="3" fill="#e8c27a"/><ellipse cx="40" cy="80" rx="36" ry="44" fill="#d42230"/><ellipse cx="40" cy="80" rx="36" ry="44" fill="url(#lg)"/><g fill="none" stroke="#8c0f18" stroke-width="2" opacity=".6"><ellipse cx="40" cy="80" rx="22" ry="44"/><ellipse cx="40" cy="80" rx="8" ry="44"/></g><rect x="26" y="120" width="28" height="10" rx="3" fill="#e8c27a"/><text x="40" y="92" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="30" fill="#f6d48e">福</text><g stroke="#e8c27a" stroke-width="2"><line x1="34" y1="130" x2="32" y2="166"/><line x1="40" y1="130" x2="40" y2="168"/><line x1="46" y1="130" x2="48" y2="166"/></g></svg>
+
+<svg class="plum tl" viewBox="0 0 300 200" aria-hidden="true" id="plumSrc"><g fill="none" stroke="#3a1a12" stroke-linecap="round"><path d="M0 160C60 150 100 120 140 80S220 30 290 20" stroke-width="7"/><path d="M120 98c10 20 30 34 60 40" stroke-width="4"/><path d="M200 46c6-18 20-30 40-36" stroke-width="3"/></g><g id="fl"></g></svg>
+
 <header>
   <p class="brand">光 美 GUĀNG MĚI</p>
   <h1>新春開運拉霸</h1>
-  <p class="sub">拉一把，美一整年。每拉必中！</p>
+  <p class="sub">拉一把，美一整年。<b>每拉必中！</b></p>
 </header>
 
 <main>
   <div class="stage">
     <section class="cab" id="cab" aria-label="拉霸機">
-      <div class="dots" id="dots"></div>
-      <div class="window" id="window"></div>
-      <button class="pull" id="pull">拉一把</button>
-      <p class="left" id="left" role="status" aria-live="polite"></p>
+      <div class="cab-in">
+        <div class="crest" aria-hidden="true"><span>福</span></div>
+        <svg class="corner a" viewBox="0 0 46 46" aria-hidden="true"><path d="M2 44V14C2 7 7 2 14 2h30M8 40V18c0-6 4-10 10-10h22" fill="none" stroke="#e8c27a" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="#e8c27a"/></svg>
+        <svg class="corner b" viewBox="0 0 46 46" aria-hidden="true"><path d="M2 44V14C2 7 7 2 14 2h30M8 40V18c0-6 4-10 10-10h22" fill="none" stroke="#e8c27a" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="#e8c27a"/></svg>
+        <div class="dots" id="dots"></div>
+        <div class="window"><div class="reels" id="reels"></div><div class="payline" aria-hidden="true"></div></div>
+        <button class="pull" id="pull">拉一把</button>
+        <p class="left" id="left" role="status" aria-live="polite"></p>
+      </div>
     </section>
     <button class="lever" id="lever" aria-label="拉動拉桿"><span class="rod"><span class="ball"></span></span><span class="box"></span></button>
   </div>
@@ -104,16 +178,17 @@ footer{text-align:center;font-size:13px;opacity:.6;padding:24px 16px 36px}
   <!-- 正式上線前，把 TEST_MODE 改成 false，這顆按鈕就會消失 -->
   <button class="test" id="reset" hidden>測試用：重新抽</button>
 </main>
-<footer>© 光美 · 活動內容以現場公告為準</footer>
+<svg class="plum br" viewBox="0 0 300 200" aria-hidden="true" id="plumB"></svg>
+<footer>光美 · 新春快樂 · 活動內容以現場公告為準</footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="card">
-    <div class="coin" id="mCoin"></div>
+    <div class="coin seal" id="mCoin"></div>
     <p class="kicker" id="mLv"></p>
     <h3 id="mTitle"></h3>
     <div class="code" id="mCode"></div>
     <p class="how">請截圖此畫面，到店出示兌換</p>
-    <button class="pull" id="mClose">好的</button>
+    <button class="pull" id="mClose">收下紅包</button>
   </div>
 </div>
 
@@ -135,7 +210,7 @@ const PRIZES = [
 const SPINS = 1;                       // 每支手機可以拉幾次
 const TERMS = '兌換期限 2027/2/15 – 3/31，需事先預約。以上獎項與期限為示意內容，可再修改。';
 const CODE_PREFIX = 'GM';              // 兌換碼開頭
-const SHOW_ODDS = true;               // 獎項一覽要不要顯示機率
+const SHOW_ODDS = true;                // 獎項一覽要不要顯示機率
 const TEST_MODE = true;                // 測試用重新抽按鈕；正式上線改成 false
 const KEY = 'gm-cny-2027';             // 換新活動時改一下，大家就能重新抽
 /* ================================================================ */
@@ -143,7 +218,7 @@ const KEY = 'gm-cny-2027';             // 換新活動時改一下，大家就�
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SYMS = [...new Set(PRIZES.map(p=>p.sym).filter(Boolean)), '囍'];
-const coin = s => `<div class="coin${s==='囍'?' red':''}">${s}</div>`;
+const coin = (s, extra='') => `<div class="coin${s==='囍'?' red':''}${extra}">${s}</div>`;
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const total = PRIZES.reduce((a,p)=>a+p.w,0);
 
@@ -152,9 +227,14 @@ try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e)
 let busy = false;
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
 
-$('dots').innerHTML = '<i></i>'.repeat(9);
-$('window').innerHTML = [0,1,2].map(r=>`<div class="reel" id="r${r}"><div class="strip" id="s${r}"><div class="cell">${coin(['光','福','美'][r])}</div></div></div>`).join('');
-$('list').innerHTML = PRIZES.map(p=>`<li>${coin(p.sym||p.icon||'囍')}<span class="lv">${p.lv}</span><span class="t">${p.title}${SHOW_ODDS?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
+// plum blossoms
+const flower = (x,y,r,c) => `<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle r="${r}" cx="${Math.cos(a*Math.PI/180)*r*.9}" cy="${Math.sin(a*Math.PI/180)*r*.9}" fill="${c}"/>`).join('')}<circle r="${r*.45}" fill="#f3c96b"/></g>`;
+$('fl').innerHTML = [[70,148,9,'#f7c6cf'],[132,86,11,'#fbe2e6'],[180,136,8,'#f19aaa'],[214,50,10,'#f7c6cf'],[262,24,8,'#fbe2e6'],[238,14,5,'#f19aaa'],[100,128,6,'#fbe2e6'],[160,64,6,'#f19aaa']].map(a=>flower(...a)).join('');
+
+$('plumB').innerHTML = $('plumSrc').innerHTML.replace('id="fl"','');
+$('dots').innerHTML = Array.from({length:11},(_,i)=>`<i style="animation-delay:${i*.12}s"></i>`).join('');
+$('reels').innerHTML = [0,1,2].map(r=>`<div class="reel" id="r${r}"><div class="strip" id="s${r}"><div class="cell">${coin(['光','福','美'][r])}</div></div></div>`).join('');
+$('list').innerHTML = PRIZES.map((p,i)=>`<li${i===0?' class="top"':''}>${coin(p.sym||p.icon||'囍')}<span class="lv">${p.lv}</span><span class="t">${p.title}${SHOW_ODDS?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
 $('terms').textContent = TERMS;
 $('reset').hidden = !TEST_MODE;
 
@@ -165,7 +245,7 @@ function drawPrize(){
 }
 function faces(p){
   if(p.sym) return [p.sym,p.sym,p.sym];
-  const pool = [...SYMS];                       // three different symbols
+  const pool = [...SYMS];
   return [0,1,2].map(()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
 }
 function makeCode(){
@@ -176,10 +256,10 @@ function makeCode(){
 function render(){
   const left = SPINS - st.used;
   $('pull').disabled = $('lever').disabled = busy || left<=0;
-  $('left').textContent = busy ? '好運轉動中…' : left>0 ? `你還有 ${left} 次機會` : '機會用完囉，感謝參加！';
+  $('left').innerHTML = busy ? '好運轉動中…' : left>0 ? `你還有 <b>${left}</b> 次機會` : '機會用完囉，感謝參加！';
   const m = $('mine');
   m.hidden = !st.wins.length;
-  m.innerHTML = st.wins.map(w=>`<p>你抽中的是</p><p class="serif" style="font-size:22px;font-weight:900;color:var(--gold)">${w.lv}・${w.title}</p><div class="code">${w.code}</div><p style="font-size:14px;opacity:.8">請截圖此畫面，到店出示兌換</p>`).join('<hr style="border:0;border-top:1px solid rgba(233,201,139,.3);margin:16px 0">');
+  m.innerHTML = st.wins.map(w=>`<p class="k">你抽中的是</p><p class="p">${w.lv}・${w.title}</p><div class="code">${w.code}</div><small>請截圖此畫面，到店出示兌換</small>`).join('<hr style="border:0;border-top:1px solid rgba(232,194,122,.3);margin:18px 0">');
 }
 
 function spin(){
@@ -190,7 +270,7 @@ function spin(){
   st.used++; st.wins.push(win); save();          // saved before the reels stop, so reloading can't re-roll
   render();
   $('lever').classList.add('down'); setTimeout(()=>$('lever').classList.remove('down'), 350);
-  $('window').classList.add('spinning');
+  $('reels').classList.add('spinning');
   document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit'));
   const h = $('s0').firstElementChild.offsetHeight;
   let done = 0;
@@ -214,33 +294,37 @@ function spin(){
 }
 
 function finish(win, three){
-  $('window').classList.remove('spinning');
+  $('reels').classList.remove('spinning');
   if(three) document.querySelectorAll('.reel').forEach(r=>r.classList.add('hit'));
   $('cab').classList.add('go');
   setTimeout(()=>{
     busy = false; render();
-    $('mCoin').outerHTML = `<div id="mCoin" class="${coin(win.sym).match(/class="([^"]+)"/)[1]}">${win.sym}</div>`;
+    $('mCoin').className = 'coin seal' + (win.sym==='囍' ? ' red' : '');
+    $('mCoin').textContent = win.sym;
     $('mLv').textContent = '恭喜抽中 ' + win.lv;
     $('mTitle').textContent = win.title;
     $('mCode').textContent = win.code;
     $('modal').classList.add('show');
     $('mClose').focus();
-    confetti();
+    shower();
   }, reduce ? 100 : 700);
 }
 
-function confetti(){
+function shower(){
   if(reduce) return;
-  const cols = ['#e9c98b','#f6ecd8','#d92b33','#ffd97a'];
-  for(let i=0;i<60;i++){
+  const petals = ['#f7c6cf','#fbe2e6','#f19aaa','#e8c27a'];
+  for(let i=0;i<70;i++){
     const e = document.createElement('i');
-    e.className = 'spark';
+    const isCoin = Math.random()<.45;
+    e.className = 'bit ' + (isCoin ? 'c' : 'p');
+    if(!isCoin) e.style.background = pick(petals);
     e.style.left = Math.random()*100+'vw';
-    e.style.background = pick(cols);
-    e.style.animationDuration = 2 + Math.random()*2 + 's';
-    e.style.animationDelay = Math.random()*.6 + 's';
+    e.style.setProperty('--dx', (Math.random()*120-60)+'px');
+    e.style.setProperty('--r', (Math.random()*900-450)+'deg');
+    e.style.animationDuration = 2.4 + Math.random()*2.2 + 's';
+    e.style.animationDelay = Math.random()*.8 + 's';
     document.body.appendChild(e);
-    setTimeout(()=>e.remove(), 5000);
+    setTimeout(()=>e.remove(), 6000);
   }
 }
 
