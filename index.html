@@ -2,7 +2,19 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5a0c15">
+<meta name="description" content="光美新春抽獎活動：拉一把，美一整年，每拉必中！">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="開運拉霸">
+<meta property="og:title" content="光美 新春開運拉霸">
+<meta property="og:description" content="拉一把，美一整年。每拉必中！">
+<meta property="og:image" content="icons/icon-512.png">
 <title>新春開運拉霸</title>
 <meta name="claude:search" content="新春抽獎活動用的網頁拉霸機：按「拉一把」讓三個轉輪轉動，停下後以紅包樣式顯示抽中的獎項與兌換碼，每支手機有固定抽獎次數。酒紅色底配金箔字、搖晃的紅燈籠、梅花枝與祥雲紋，轉輪上是浮雕金幣，寫著光、美、福、春、囍，下方列出獎項一覽與兌換說明。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +43,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .plum.tl{top:min(46vh,380px);left:-30px}
 .plum.br{bottom:120px;right:-30px;transform:scaleX(-1)}
 
-header{position:relative;z-index:2;text-align:center;padding:44px 16px 8px}
+header{position:relative;z-index:2;text-align:center;padding:calc(44px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
 .brand{display:inline-flex;align-items:center;gap:12px;margin:0;color:var(--gold);font:500 14px/1 "Noto Serif TC",serif;letter-spacing:.32em}
 .brand::before,.brand::after{content:"";width:36px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .brand::after{transform:scaleX(-1)}
@@ -119,7 +131,7 @@ h2::after{transform:scaleX(-1)}
 .list .pct{display:block;font-size:13px;opacity:.6}
 .terms{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.2);font-size:15px;line-height:1.7;color:rgba(248,236,214,.85)}
 .test{display:block;margin:28px auto 0;min-height:44px;padding:0 18px;border:1px dashed rgba(232,194,122,.6);border-radius:10px;background:none;color:var(--gold);font-size:14px}
-footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif TC",serif;color:rgba(232,194,122,.7);padding:28px 16px 40px;letter-spacing:.1em}
+footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif TC",serif;color:rgba(232,194,122,.7);padding:28px 16px calc(40px + env(safe-area-inset-bottom));letter-spacing:.1em}
 
 /* red envelope result */
 .modal{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:radial-gradient(circle,rgba(60,5,12,.75),rgba(15,0,3,.9));z-index:9}
@@ -388,6 +400,11 @@ addEventListener('keydown', e => { if(e.key==='Escape' && $('modal').classList.c
 
 renderSnd();
 render();
+
+// 離線與「加到主畫面」：只有放在正式網址（https）時才會啟用
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 }
 </script>
 </body>
