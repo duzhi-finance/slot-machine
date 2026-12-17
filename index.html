@@ -87,6 +87,8 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .pull:disabled::after{display:none}
 .left{margin:14px 0 0;text-align:center;font:500 16px "Noto Serif TC",serif;color:var(--gold)}
 .left b{font-size:22px;color:var(--gold-hi)}
+.snd{display:flex;align-items:center;gap:6px;margin:10px auto 0;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(232,194,122,.5);background:rgba(0,0,0,.18);color:var(--gold);font-size:14px}
+.snd svg{width:18px;height:18px}
 
 .lever{flex:none;width:50px;height:300px;margin-left:8px;position:relative;border:0;background:none;padding:0}
 .lever .rod{position:absolute;left:20px;top:46px;width:10px;height:190px;border-radius:5px;background:linear-gradient(90deg,#a7a7a7,#fafafa,#8f8f8f);transform-origin:50% 100%;transition:transform .3s ease}
@@ -164,6 +166,7 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
         <div class="window"><div class="reels" id="reels"></div><div class="payline" aria-hidden="true"></div></div>
         <button class="pull" id="pull">拉一把</button>
         <p class="left" id="left" role="status" aria-live="polite"></p>
+        <button class="snd" id="snd" aria-pressed="true"></button>
       </div>
     </section>
     <button class="lever" id="lever" aria-label="拉動拉桿"><span class="rod"><span class="ball"></span></span><span class="box"></span></button>
@@ -213,6 +216,7 @@ const CODE_PREFIX = 'GM';              // 兌換碼開頭
 const SHOW_ODDS = true;                // 獎項一覽要不要顯示機率
 const TEST_MODE = true;                // 測試用重新抽按鈕；正式上線改成 false
 const KEY = 'gm-cny-2027';             // 換新活動時改一下，大家就能重新抽
+const SOUND = true;                    // 一開始聲音是否開啟（客人可以自己關）
 /* ================================================================ */
 
 const $ = id => document.getElementById(id);
@@ -225,6 +229,50 @@ const total = PRIZES.reduce((a,p)=>a+p.w,0);
 let st = {used:0, wins:[]};
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
 let busy = false;
+let soundOn = SOUND;
+try { const v = localStorage.getItem('gm-sound'); if(v!==null) soundOn = v==='1'; } catch(e){}
+
+/* ---------- 音效（用程式合成，不需要音檔） ---------- */
+let ac = null, master = null, tickT = null;
+function audio(){
+  try{
+    if(!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .6; master.connect(ac.destination); }
+    if(ac.state==='suspended') ac.resume();
+  }catch(e){ ac = null; }
+  return soundOn && ac;
+}
+function tone(f, t, dur, type='triangle', vol=.2, slide){
+  const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t;
+  o.type = type; o.frequency.setValueAtTime(f, at);
+  if(slide) o.frequency.exponentialRampToValueAtTime(slide, at+dur);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at+.008);
+  g.gain.exponentialRampToValueAtTime(.0001, at+dur);
+  o.connect(g).connect(master); o.start(at); o.stop(at+dur+.05);
+}
+function noise(t, dur, vol=.15, freq=2000){
+  const len = Math.floor(ac.sampleRate*dur), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*(1-i/len);
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
+  src.buffer = b; src.connect(f).connect(g).connect(master); src.start(ac.currentTime+t);
+}
+const sfx = {
+  pull(){ if(!audio()) return; [0,.05,.1,.15].forEach((t,i)=>noise(t,.03,.25,1400+i*300)); tone(160,.18,.25,'sine',.35,60); },
+  spinStart(){ if(!audio()) return; clearInterval(tickT); tickT = setInterval(()=>{ if(soundOn && ac) noise(0,.018,.12,3200); }, 75); },
+  stop(i){ if(!audio()) return; tone(140-i*15,0,.22,'sine',.4,70); noise(0,.05,.2,900); },
+  spinEnd(){ clearInterval(tickT); },
+  win(big){
+    if(!audio()) return;
+    // 五聲音階的喜氣小旋律 + 銅鑼
+    const mel = big ? [523,587,659,784,880,1047,880,1047,1319] : [659,784,880,1047];
+    mel.forEach((f,i)=>{ tone(f,i*.12,.35,'triangle',.18); tone(f*2,i*.12,.15,'sine',.05); });
+    tone(98,0,big?2.6:1.6,'sine',.35,92); tone(147,0,big?2:1.2,'sine',.12,140); noise(0,.4,.12,500);
+    if(big) [0,.5,1].forEach(t=>[1568,2093,2637].forEach((f,i)=>tone(f,t+i*.05,.5,'sine',.05)));
+  }
+};
+const icoOn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const icoOff = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function renderSnd(){ $('snd').innerHTML = (soundOn?icoOn:icoOff) + (soundOn?'聲音：開':'聲音：關'); $('snd').setAttribute('aria-pressed', soundOn); }
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
 
 // plum blossoms
@@ -269,6 +317,7 @@ function spin(){
   const win = {lv:p.lv, title:p.title, sym:p.sym||p.icon||'囍', code:makeCode(), at:Date.now()};
   st.used++; st.wins.push(win); save();          // saved before the reels stop, so reloading can't re-roll
   render();
+  sfx.pull(); setTimeout(sfx.spinStart, reduce?0:200);
   $('lever').classList.add('down'); setTimeout(()=>$('lever').classList.remove('down'), 350);
   $('reels').classList.add('spinning');
   document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit'));
@@ -288,7 +337,8 @@ function spin(){
     setTimeout(()=>{
       s.style.transition = 'none'; s.style.transform = '';
       s.innerHTML = `<div class="cell">${coin(sym)}</div>`;
-      if(++done===3) finish(win, !!p.sym);
+      sfx.stop(r);
+      if(++done===3){ sfx.spinEnd(); finish(win, !!p.sym); }
     }, d);
   });
 }
@@ -307,6 +357,7 @@ function finish(win, three){
     $('modal').classList.add('show');
     $('mClose').focus();
     shower();
+    sfx.win(['頭獎','二獎'].includes(win.lv));
   }, reduce ? 100 : 700);
 }
 
@@ -328,12 +379,14 @@ function shower(){
   }
 }
 
+$('snd').onclick = () => { soundOn = !soundOn; try{ localStorage.setItem('gm-sound', soundOn?'1':'0'); }catch(e){} renderSnd(); if(soundOn && audio()) tone(880,0,.15,'triangle',.15); };
 $('pull').onclick = spin;
 $('lever').onclick = spin;
 $('mClose').onclick = () => { $('modal').classList.remove('show'); $('cab').classList.remove('go'); $('mine').scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'}); };
 $('reset').onclick = () => { st = {used:0, wins:[]}; save(); $('cab').classList.remove('go'); document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit')); render(); };
 addEventListener('keydown', e => { if(e.key==='Escape' && $('modal').classList.contains('show')) $('mClose').click(); });
 
+renderSnd();
 render();
 }
 </script>
