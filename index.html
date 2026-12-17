@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幸運拉霸機</title>
+<meta name="claude:search" content="一台可以玩的網頁拉霸機（老虎機、水果機），三軸五條連線，用虛擬點數下注。按下旋轉鈕或拉動拉桿讓轉輪轉動，對齊相同圖案就能贏分。外觀是紅金色的賭場機台，有閃爍燈泡、櫻桃、檸檬、鈴鐺、BAR、鑽石與紅色 7 等圖案，下方附賠率表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#4a0812;--bg2:#2e040b;--gold:#f2c443;--gold2:#b8841c;--ink:#fff4dc;--red:#e0262f;--reel:#fffaf0;--c:clamp(76px,21vw,128px)}
+html{background:var(--bg2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#7a1020 0,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{text-align:center;padding:28px 16px 8px}
+h1{font:400 clamp(32px,7vw,52px)/1.05 Bungee,"Noto Sans TC",sans-serif;margin:0;color:var(--gold);text-shadow:0 3px 0 #8a1010,0 0 24px rgba(242,196,67,.45)}
+header p{margin:8px 0 0;opacity:.85}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.stage{display:flex;justify-content:center;align-items:center;gap:0}
+.cab{position:relative;width:min(100%,620px);background:linear-gradient(180deg,#ffdf7a,var(--gold) 30%,var(--gold2));border-radius:28px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 2px 0 #fff3b8,inset 0 -4px 0 #8c5c0e}
+.marquee{background:var(--red);border-radius:18px 18px 8px 8px;padding:12px 14px;text-align:center;position:relative;box-shadow:inset 0 0 0 3px #8a0f18}
+.marquee b{font:400 clamp(22px,5vw,34px)/1 Bungee,sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 2px 0 #7a0a10}
+.bulbs{display:flex;justify-content:space-between;padding:6px 4px 0}
+.bulbs i{width:12px;height:12px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px #ffd34d;animation:blink 1s steps(1) infinite}
+.bulbs i:nth-child(even){animation-delay:.5s}
+@keyframes blink{50%{background:#8a5a12;box-shadow:none}}
+.win-mode .bulbs i{animation-duration:.25s}
+.window{position:relative;margin-top:12px;background:#1b0206;border-radius:14px;padding:10px;box-shadow:inset 0 4px 12px #000}
+.reels{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.reel{height:calc(var(--c)*3);overflow:hidden;background:linear-gradient(180deg,#d9cfb8,var(--reel) 18%,var(--reel) 82%,#d9cfb8);border-radius:8px;position:relative}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%,transparent 78%,rgba(0,0,0,.35));pointer-events:none}
+.strip{will-change:transform}
+.cell{height:var(--c);display:grid;place-items:center;padding:12%}
+.cell svg{width:100%;height:100%;max-width:100px}
+.spinning .strip{filter:blur(1.5px)}
+.cell.hit{animation:pop .5s ease-in-out infinite alternate;background:rgba(242,196,67,.35)}
+@keyframes pop{to{transform:scale(1.1)}}
+.lines{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none}
+.lines polyline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
+.tags{position:absolute;top:10px;bottom:10px;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.tags.l{left:-8px}.tags.r{right:-8px}
+.tags span{width:20px;height:20px;border-radius:50%;font:700 12px/20px "Noto Sans TC";text-align:center;color:#fff;box-shadow:0 0 0 2px #1b0206}
+.msg{margin:12px 0 0;min-height:52px;background:#1b0206;border-radius:10px;display:grid;place-items:center;font:900 clamp(18px,4.2vw,24px)/1.2 "Noto Sans TC";color:var(--gold);text-align:center;padding:8px}
+.msg.big{color:#fff;text-shadow:0 0 12px var(--gold)}
+.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.meter{background:#2b0409;border-radius:10px;padding:6px 10px;text-align:center;box-shadow:inset 0 2px 6px #000}
+.meter small{display:block;font-size:13px;opacity:.8}
+.meter output{display:block;font:400 clamp(18px,4.4vw,26px)/1.2 Bungee,sans-serif;color:#ffd84d;font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;justify-content:center}
+.btn{min-height:48px;min-width:48px;padding:0 16px;border:0;border-radius:12px;background:linear-gradient(#7a1020,#4a0812);color:#fff;font-weight:700;box-shadow:0 4px 0 #2a0308,inset 0 1px 0 rgba(255,255,255,.25)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2a0308}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.on{background:linear-gradient(#2e8a3a,#145a20);box-shadow:0 4px 0 #0b3412}
+.bet{display:flex;align-items:center;gap:6px;background:#2b0409;border-radius:12px;padding:4px}
+.bet span{min-width:76px;text-align:center;font-size:14px;line-height:1.2}
+.bet span b{display:block;font:400 20px/1.1 Bungee,sans-serif;color:#ffd84d}
+.spin{flex:1 1 100%;min-height:64px;font:400 clamp(22px,5vw,30px)/1 Bungee,"Noto Sans TC",sans-serif;background:radial-gradient(circle at 50% 30%,#ff5a5f,var(--red) 55%,#9a0d16);box-shadow:0 6px 0 #6a0610,inset 0 2px 0 rgba(255,255,255,.4);border-radius:16px;letter-spacing:.04em}
+.spin:active{box-shadow:0 2px 0 #6a0610}
+.lever{position:relative;width:46px;height:260px;margin-left:-4px;flex:none;border:0;background:none;padding:0}
+.lever .base{position:absolute;left:0;bottom:40px;width:28px;height:70px;border-radius:0 12px 12px 0;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.lever .arm{position:absolute;left:10px;bottom:90px;width:12px;height:150px;border-radius:6px;background:linear-gradient(90deg,#999,#eee,#888);transform-origin:50% 100%;transition:transform .25s ease}
+.lever .arm::before{content:"";position:absolute;left:50%;top:-22px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8f,var(--red) 50%,#7a0a10)}
+.lever.pull .arm{transform:scaleY(-.55)}
+.lever:disabled{cursor:default}
+.pay{max-width:620px;margin:28px auto 0}
+.pay h2{font:900 24px/1.2 "Noto Sans TC";margin:0 0 10px;color:var(--gold)}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.row{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 12px}
+.row .ic{display:flex;gap:2px}
+.row svg{width:30px;height:30px}
+.row b{margin-left:auto;font:400 18px Bungee,sans-serif;color:#ffd84d}
+.note{font-size:14px;opacity:.8;margin:12px 0 0}
+footer{text-align:center;font-size:13px;opacity:.7;padding:24px 16px 32px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px;z-index:5}
+.modal.show{display:grid}
+.modal div{background:var(--bg);border:3px solid var(--gold);border-radius:20px;padding:24px;max-width:360px;text-align:center}
+.modal h3{margin:0 0 8px;font:400 26px Bungee,"Noto Sans TC";color:var(--gold)}
+@media(max-width:560px){.lever{display:none}.cab{padding:10px;border-radius:20px}.tags{display:none}}
+@media(prefers-reduced-motion:reduce){.bulbs i,.cell.hit{animation:none}.lever .arm{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>幸運拉霸機</h1>
+  <p>拉下拉桿或按「旋轉」，對齊三個相同圖案就能贏分！</p>
+</header>
+<main>
+  <div class="stage">
+    <section class="cab" id="cab" aria-label="拉霸機">
+      <div class="marquee">
+        <b>LUCKY 777</b>
+        <div class="bulbs" id="bulbs"></div>
+      </div>
+      <div class="window">
+        <div class="reels" id="reels"></div>
+        <svg class="lines" id="lines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="tags l" id="tagsL" aria-hidden="true"></div>
+        <div class="tags r" id="tagsR" aria-hidden="true"></div>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite">祝你好運！</div>
+      <div class="panel">
+        <div class="meter"><small>餘額</small><output id="credits">1000</output></div>
+        <div class="meter"><small>總押注</small><output id="total">5</output></div>
+        <div class="meter"><small>贏得</small><output id="won">0</output></div>
+      </div>
+      <div class="controls">
+        <div class="bet">
+          <button class="btn" id="minus" aria-label="降低押注">−</button>
+          <span>每線押注<b id="bet">1</b></span>
+          <button class="btn" id="plus" aria-label="提高押注">＋</button>
+        </div>
+        <button class="btn" id="max">最大押注</button>
+        <button class="btn" id="auto" aria-pressed="false">自動</button>
+        <button class="btn" id="sound" aria-pressed="true">聲音：開</button>
+        <button class="btn spin" id="spin">旋轉 SPIN</button>
+      </div>
+    </section>
+    <button class="lever" id="lever" aria-label="拉動拉桿"><span class="base"></span><span class="arm"></span></button>
+  </div>
+
+  <section class="pay" aria-label="賠率表">
+    <h2>賠率表（× 每線押注）</h2>
+    <div class="rows" id="rows"></div>
+    <p class="note">共 5 條連線：上、中、下三橫排與兩條對角線，每條線都會押注。空白鍵也可以旋轉。點數是虛擬的，僅供娛樂。</p>
+  </section>
+</main>
+<footer>僅供娛樂，不涉及真實金錢。</footer>
+
+<div class="modal" id="modal"><div>
+  <h3>點數用完了</h3>
+  <p>別灰心，送你 1000 點重新開始！</p>
+  <button class="btn spin" id="refill">再玩一次</button>
+</div></div>
+
+<script>
+{
+const SVG = {
+  seven:'<svg viewBox="0 0 100 100"><polygon points="18,14 84,14 84,30 52,88 30,88 62,32 18,32" fill="#e0262f" stroke="#7a0a10" stroke-width="5" stroke-linejoin="round"/><polygon points="24,19 78,19 78,24 24,24" fill="#ff8a8f"/></svg>',
+  diamond:'<svg viewBox="0 0 100 100"><polygon points="20,36 34,18 66,18 80,36 50,86" fill="#38c6e8" stroke="#0d5c80" stroke-width="4" stroke-linejoin="round"/><polygon points="20,36 80,36 50,86" fill="#1e98c8"/><polygon points="34,18 50,36 66,18" fill="#a6ecff"/><polyline points="20,36 80,36" stroke="#0d5c80" stroke-width="3" fill="none"/></svg>',
+  bar:'<svg viewBox="0 0 100 100"><rect x="8" y="28" width="84" height="44" rx="8" fill="#1a1a1a" stroke="#f2c443" stroke-width="4"/><text x="50" y="62" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="30" fill="#fff">BAR</text></svg>',
+  bell:'<svg viewBox="0 0 100 100"><path d="M50 12c-4 0-6 3-6 6-14 4-20 16-20 32 0 12-4 18-10 22v6h72v-6c-6-4-10-10-10-22 0-16-6-28-20-32 0-3-2-6-6-6z" fill="#f7c531" stroke="#8a5a0a" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="84" r="8" fill="#d99a14" stroke="#8a5a0a" stroke-width="4"/><path d="M38 34c-4 6-5 14-5 22" stroke="#fff3b0" stroke-width="5" stroke-linecap="round" fill="none"/></svg>',
+  lemon:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="36" ry="28" fill="#ffe23d" stroke="#b39200" stroke-width="4"/><path d="M14 54l-6-3 6-3M86 54l6-3-6 3" stroke="#b39200" stroke-width="4" fill="none"/><path d="M52 26c6-10 16-12 24-10-4 8-12 12-24 10z" fill="#4caf3a" stroke="#22661a" stroke-width="3"/><ellipse cx="38" cy="44" rx="10" ry="5" fill="#fff6a8"/></svg>',
+  cherry:'<svg viewBox="0 0 100 100"><path d="M34 62C38 40 48 24 66 14M70 60C68 42 66 28 66 14" stroke="#2e7d32" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M66 14c10-2 20 2 24 10-10 4-20 0-24-10z" fill="#4caf3a" stroke="#22661a" stroke-width="3"/><circle cx="32" cy="70" r="18" fill="#d0122a" stroke="#6e0612" stroke-width="4"/><circle cx="70" cy="68" r="18" fill="#d0122a" stroke="#6e0612" stroke-width="4"/><circle cx="26" cy="63" r="5" fill="#ff8a96"/><circle cx="64" cy="61" r="5" fill="#ff8a96"/></svg>'
+};
+const SYMS = [
+  {k:'seven',  n:'紅色 7', w:2, p:200},
+  {k:'diamond',n:'鑽石',   w:3, p:100},
+  {k:'bar',    n:'BAR',    w:4, p:50},
+  {k:'bell',   n:'鈴鐺',   w:5, p:25},
+  {k:'lemon',  n:'檸檬',   w:6, p:15},
+  {k:'cherry', n:'櫻桃',   w:7, p:10}
+];
+const PAIR = 2; // first two cherries
+const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
+const LCOL = ['#ffd84d','#4fc3f7','#81e36b','#ff7ab6','#ffa94d'];
+const BETS = [1,2,5,10,20,50];
+const START = 1000;
+const bag = SYMS.flatMap((s,i)=>Array(s.w).fill(i));
+const rnd = () => bag[Math.floor(Math.random()*bag.length)];
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let st = {credits:START, bi:0, grid:[[5,0,4],[3,1,5],[4,2,3]], sound:true};
+try { Object.assign(st, JSON.parse(localStorage.getItem('slot-v1')) || {}); } catch(e){}
+let spinning = false, auto = false, ac = null;
+
+const save = () => { try{ localStorage.setItem('slot-v1', JSON.stringify(st)); }catch(e){} };
+const bet = () => BETS[st.bi];
+const cell = i => `<div class="cell">${SVG[SYMS[i].k]}</div>`;
+
+$('bulbs').innerHTML = '<i></i>'.repeat(16);
+// line tags: rows top/mid/bottom -> line numbers 2,1,3
+$('tagsL').innerHTML = [[2,1],[1,0],[3,2]].map(([n,c])=>`<span style="background:${LCOL[c]}">${n}</span>`).join('');
+$('tagsR').innerHTML = [[4,3],[1,0],[5,4]].map(([n,c])=>`<span style="background:${LCOL[c]}">${n}</span>`).join('');
+$('reels').innerHTML = [0,1,2].map(r=>`<div class="reel"><div class="strip" id="s${r}"></div></div>`).join('');
+$('rows').innerHTML = SYMS.map(s=>`<div class="row"><span class="ic">${SVG[s.k].repeat(3)}</span><b>${s.p}</b></div>`).join('')
+  + `<div class="row"><span class="ic">${SVG.cherry.repeat(2)}</span><span style="font-size:13px">前兩格</span><b>${PAIR}</b></div>`;
+
+function drawGrid(){ for(let r=0;r<3;r++) $('s'+r).innerHTML = st.grid[r].map(cell).join(''), $('s'+r).style.transform=''; }
+
+function render(){
+  $('credits').textContent = st.credits;
+  $('bet').textContent = bet();
+  $('total').textContent = bet()*5;
+  $('sound').textContent = '聲音：' + (st.sound?'開':'關');
+  $('sound').setAttribute('aria-pressed', st.sound);
+  $('minus').disabled = spinning || st.bi===0;
+  $('plus').disabled = spinning || st.bi===BETS.length-1;
+  $('max').disabled = spinning;
+  $('spin').disabled = $('lever').disabled = spinning;
+}
+
+// ---- sound ----
+function tone(f, t0, dur, type='square', vol=.08){
+  if(!st.sound || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, ac.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+t0+dur);
+  o.connect(g).connect(ac.destination); o.start(ac.currentTime+t0); o.stop(ac.currentTime+t0+dur);
+}
+function initAudio(){ try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){} }
+const sTick = () => tone(180,0,.08,'square',.12);
+const sWin = big => (big?[523,659,784,1047,784,1047,1319]:[659,784,1047]).forEach((f,i)=>tone(f,i*.11,.18,'triangle',.12));
+
+// ---- spin ----
+function clearWin(){
+  $('lines').innerHTML = '';
+  document.querySelectorAll('.cell.hit').forEach(c=>c.classList.remove('hit'));
+  $('cab').classList.remove('win-mode');
+  $('msg').classList.remove('big');
+}
+
+function spin(){
+  if(spinning) return;
+  initAudio();
+  const cost = bet()*5;
+  if(st.credits < cost){
+    if(st.credits < BETS[0]*5) { $('modal').classList.add('show'); setAuto(false); }
+    else $('msg').textContent = '餘額不足，請降低押注';
+    setAuto(false);
+    return;
+  }
+  clearWin();
+  spinning = true; st.credits -= cost; $('won').textContent = 0;
+  $('msg').textContent = '轉動中…';
+  render();
+  $('lever').classList.add('pull'); setTimeout(()=>$('lever').classList.remove('pull'), 300);
+
+  const res = [0,1,2].map(()=>[rnd(),rnd(),rnd()]);
+  const h = $('s0').firstElementChild.offsetHeight;
+  $('reels').classList.add('spinning');
+  let done = 0;
+  res.forEach((col,r)=>{
+    const s = $('s'+r);
+    const n = reduce ? 3 : 18 + r*8;
+    const filler = Array.from({length:n}, rnd);
+    const list = [...col, ...filler, ...st.grid[r]];
+    s.innerHTML = list.map(cell).join('');
+    s.style.transition = 'none';
+    s.style.transform = `translateY(${-(list.length-3)*h}px)`;
+    s.offsetHeight;
+    const d = reduce ? 250 : 1100 + r*450;
+    s.style.transition = `transform ${d}ms cubic-bezier(.22,.7,.3,1)`;
+    s.style.transform = 'translateY(0)';
+    setTimeout(()=>{
+      s.style.transition = 'none';
+      s.innerHTML = col.map(cell).join(''); s.style.transform = '';
+      sTick();
+      if(++done===3){ $('reels').classList.remove('spinning'); st.grid = res; finish(); }
+    }, d);
+  });
+}
+
+function finish(){
+  const b = bet(); let win = 0; const hits = [];
+  LINES.forEach((ln,li)=>{
+    const [a,c,d] = ln.map((row,r)=>st.grid[r][row]);
+    let pay = 0, len = 3;
+    if(a===c && c===d) pay = SYMS[a].p*b;
+    else if(a===5 && c===5){ pay = PAIR*b; len = 2; }
+    if(pay){ win += pay; hits.push([li,len]); }
+  });
+  $('lines').innerHTML = hits.map(([li])=>`<polyline stroke="${LCOL[li]}" points="${LINES[li].map((row,r)=>`${50+r*100},${50+row*100}`).join(' ')}"/>`).join('');
+  hits.forEach(([li,len])=>LINES[li].slice(0,len).forEach((row,r)=>$('s'+r).children[row].classList.add('hit')));
+  st.credits += win;
+  spinning = false;
+  if(win){
+    const big = win >= b*50;
+    $('msg').textContent = (big?'大獎！':'恭喜！') + `贏得 ${win} 點（${hits.length} 條連線）`;
+    if(big){ $('msg').classList.add('big'); $('cab').classList.add('win-mode'); }
+    count(win); sWin(big);
+  } else {
+    $('msg').textContent = ['差一點！再試一次','下一把就是你的！','祝你好運！'][Math.floor(Math.random()*3)];
+  }
+  save(); render();
+  if(auto) setTimeout(()=>{ if(auto && !spinning) spin(); }, win ? 1400 : 600);
+}
+
+function count(to){
+  if(reduce){ $('won').textContent = to; return; }
+  const t0 = performance.now(), dur = Math.min(1200, 300 + to*4);
+  const step = t => { const k = Math.min(1,(t-t0)/dur); $('won').textContent = Math.round(to*k); if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function setAuto(v){ auto = v; $('auto').classList.toggle('on', v); $('auto').setAttribute('aria-pressed', v); $('auto').textContent = v ? '停止自動' : '自動'; }
+
+$('spin').onclick = spin;
+$('lever').onclick = spin;
+$('minus').onclick = () => { if(st.bi>0){ st.bi--; save(); render(); } };
+$('plus').onclick = () => { if(st.bi<BETS.length-1){ st.bi++; save(); render(); } };
+$('max').onclick = () => { let i = BETS.length-1; while(i>0 && BETS[i]*5>st.credits) i--; st.bi = i; save(); render(); };
+$('auto').onclick = () => { setAuto(!auto); if(auto && !spinning) spin(); };
+$('sound').onclick = () => { st.sound = !st.sound; initAudio(); save(); render(); };
+$('refill').onclick = () => { st.credits = START; st.bi = 0; $('modal').classList.remove('show'); $('msg').textContent = '重新開始，祝你好運！'; save(); render(); };
+addEventListener('keydown', e => {
+  if(e.code==='Space' && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){ e.preventDefault(); spin(); }
+});
+
+const start = d => {
+  if(d && typeof d.credits==='number') Object.assign(st, d);
+  drawGrid(); render();
+};
+window.claude?.hot?.snapshot?.(() => ({credits:st.credits, bi:st.bi, grid:st.grid, sound:st.sound}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
