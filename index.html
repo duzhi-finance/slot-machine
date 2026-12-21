@@ -110,13 +110,27 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .lever:disabled{cursor:default}
 
 /* my prize */
-.mine{position:relative;margin:28px 0 0;padding:22px 18px;text-align:center;border-radius:22px;background:linear-gradient(180deg,rgba(255,241,201,.1),rgba(255,241,201,.03));border:1px solid rgba(232,194,122,.55)}
+.mine{margin:30px 0 0;display:grid;gap:16px}
 .mine[hidden]{display:none}
-.mine p{margin:0}
-.mine .k{font:500 15px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.2em}
-.mine .p{font:900 24px/1.35 "Noto Serif TC",serif;margin:6px 0 0}
+.ticket{position:relative;padding:26px 22px 22px;text-align:center;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0,#b8303b,#8e1a25 55%,#6e0f18);border:1.5px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.4);
+  -webkit-mask:radial-gradient(circle 15px at 0 var(--cut),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% var(--cut),#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 15px at 0 var(--cut),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% var(--cut),#0000 97%,#000) right/51% 100% no-repeat;--cut:68%}
+.ticket::before{content:"";position:absolute;inset:7px;border:1px solid rgba(232,194,122,.35);border-radius:14px;pointer-events:none}
+.ticket p{margin:0}
+.ticket .head{display:inline-flex;align-items:center;gap:10px;font:700 14px/1 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.32em;padding-left:.32em}
+.ticket .head::before,.ticket .head::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.ticket .head::after{transform:scaleX(-1)}
+.ticket .coin{width:74px;margin:16px auto 0;font-size:34px}
+.ticket .lv{margin:12px 0 0;font:700 16px/1.3 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.3em;padding-left:.3em}
+.ticket .nm{margin:4px 0 0;font:900 28px/1.3 "Noto Serif TC",serif;color:#fff6e0;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ticket .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.ticket .chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid rgba(232,194,122,.6);color:var(--gold-hi);font:700 15px/1.4 "Noto Serif TC",serif;letter-spacing:.08em;white-space:nowrap}
+.ticket .cut{height:0;border-top:1.5px dashed rgba(232,194,122,.55);margin:22px -6px 18px}
+.ticket .cl{font:500 13px/1 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.3em;padding-left:.3em}
+.ticket .cd{margin:8px 0 0;font:700 27px/1.2 "Noto Serif TC",serif;color:#fff6e0;letter-spacing:.22em;padding-left:.22em}
+.ticket .how{margin:12px 0 0;font-size:14px;color:rgba(248,236,214,.8)}
 .code{display:inline-block;margin:12px 0 8px;padding:8px 18px;border-radius:12px;background:#2a0509;border:1.5px dashed var(--gold);font:700 22px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--gold-hi)}
-.mine small{display:block;font-size:14px;opacity:.8}
 
 /* prize list */
 h2{display:flex;align-items:center;justify-content:center;gap:14px;margin:52px 0 20px;font:900 28px/1.2 "Noto Serif TC",serif;letter-spacing:.2em;color:var(--gold)}
@@ -135,7 +149,6 @@ h2::after{transform:scaleX(-1)}
 .list .chip.v{font-weight:700;color:var(--gold-hi)}
 .list .pct{display:block;font-size:13px;opacity:.6}
 .card .note{margin:4px 0 0;color:#ffe8c2;font-size:15px}
-.mine .note{margin:2px 0 0;color:var(--gold);font-size:15px}
 .terms{margin:22px 0 0;padding:18px 20px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid rgba(232,194,122,.3);font:500 17px/1.8 "Noto Serif TC",serif;letter-spacing:.08em;text-align:center;color:var(--gold-hi)}
 .test{display:block;margin:28px auto 0;min-height:44px;padding:0 18px;border:1px dashed rgba(232,194,122,.6);border-radius:10px;background:none;color:var(--gold);font-size:14px}
 footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif TC",serif;color:rgba(232,194,122,.7);padding:28px 16px calc(40px + env(safe-area-inset-bottom));letter-spacing:.1em}
@@ -400,7 +413,8 @@ function render(){
   $('left').innerHTML = busy ? '好運轉動中…' : left>0 ? `你還有 <b>${left}</b> 次機會` : '機會用完囉，感謝參加！';
   const m = $('mine');
   m.hidden = !st.wins.length || busy;          // 紅包拆開前不先揭曉
-  m.innerHTML = st.wins.map(w=>`<p class="k">你抽中的是</p><p class="p">${w.lv}・${w.title}</p>${w.note?`<p class="note">${w.note}</p>`:''}<div class="code">${w.code}</div><small>請截圖此畫面，到店出示兌換</small>`).join('<hr style="border:0;border-top:1px solid rgba(232,194,122,.3);margin:18px 0">');
+  const chips = n => n ? `<div class="chips">${n.split('・').map(x=>`<span class="chip">${x}</span>`).join('')}</div>` : '';
+  m.innerHTML = st.wins.map(w=>`<div class="ticket"><p class="head">新春開運兌換券</p>${coin(w.sym||'囍')}<p class="lv">${w.lv}</p><p class="nm">${w.title}</p>${chips(w.note)}<div class="cut"></div><p class="cl">兌換碼</p><p class="cd">${w.code}</p><p class="how">請截圖此畫面，到店出示兌換</p></div>`).join('');
 }
 
 /* 儀式一：許願 */
