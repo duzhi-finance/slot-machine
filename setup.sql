@@ -33,7 +33,7 @@ insert into public.prizes (sort, lv, title, note, sym, icon, weight, stock)
 select * from (values
   (1, '頭獎', '外泌體臉部保養', '價值 $3,500・90 分鐘', '光', null, 1,  null::int),
   (2, '二獎', '外泌體養髮',     '價值 $3,500・90 分鐘', '美', null, 4,  null),
-  (3, '三獎', '耳燭',           '',                     '福', null, 20, null),
+  (3, '三獎', '耳燭',           '價值 $1,200・25 分鐘', '福', null, 20, null),
   (4, '四獎', '水晶盤浴',       '價值 $1,400・40 分鐘', '春', null, 30, null),
   (5, '普獎', '光美酒精噴霧',   '',                     null, '囍', 45, 50)
 ) v
