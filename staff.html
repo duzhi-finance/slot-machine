@@ -46,6 +46,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card small{display:block;font-size:13px;opacity:.75}
 .card .act{grid-row:span 3;display:grid;gap:6px;justify-items:end}
 [hidden]{display:none!important}
+.tbl{overflow-x:auto;border:1px solid rgba(232,194,122,.35);border-radius:14px;background:rgba(0,0,0,.22)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(232,194,122,.18)}
+th{position:sticky;top:0;background:#3a0710;color:var(--gold);font-weight:700}
+td.pz{color:var(--hi);font-weight:700}
+tr:last-child td{border-bottom:0}
+td .y{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -62,7 +69,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </section>
 
   <section id="app" hidden>
-    <h2>核銷兌換碼</h2>
+    <div id="allBox" hidden>
+      <div class="top"><h2>全部名單</h2><span id="allN" style="margin-top:32px;opacity:.8"></span></div>
+      <div class="tbl"><table><thead><tr><th>時間</th><th>姓名</th><th>手機</th><th>抽到</th><th>兌換</th></tr></thead><tbody id="allRows"></tbody></table></div>
+    </div>
+
+    <h2>查詢／核銷</h2>
     <div class="box">
       <div class="row"><input id="q" placeholder="兌換碼、手機或姓名" autocapitalize="characters" autocomplete="off"><button id="find">查詢</button></div>
       <p class="msg" id="findMsg" role="status"></p>
@@ -113,7 +125,14 @@ async function login(){
     showStats(r); $('q').focus(); find();
   }catch(e){ msg('loginMsg', '連線失敗，請稍後再試。', 'bad'); }
 }
+function showAll(){
+  if(REMOTE) return;
+  const rows = window.GM_LOCAL.all();
+  $('allBox').hidden = false; $('allN').textContent = `共 ${rows.length} 人`;
+  $('allRows').innerHTML = rows.length ? rows.map(d => `<tr><td>${fmt(d.at)}</td><td>${esc(d.name)}</td><td>${esc(d.phone)}</td><td class="pz">${esc(d.lv)}・${esc(d.title)}</td><td>${d.redeemed_at ? '<span class="y">✓ 已兌換</span>' : '—'}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;opacity:.7">還沒有人抽獎</td></tr>';
+}
 function showStats(r){
+  showAll();
   $('summary').textContent = (REMOTE ? `共 ${r.total} 人抽獎（來店 ${r.store} 人）` : `這台 iPad 共 ${r.total} 人抽獎`) + (r.open ? '' : '｜活動目前已暫停');
   $('stats').innerHTML = r.prizes.map(p => {
     const cap = p.stock == null ? '不限' : p.stock;

@@ -1,6 +1,6 @@
 // 離線快取：每次打開都先抓最新版，沒網路時才用存下來的版本
 // 改了網站內容後，把 VERSION 數字加一，舊的快取就會被清掉
-const VERSION = 'gm-cny-v23';
+const VERSION = 'gm-cny-v25';
 const CORE = ['./', './index.html', './config.js', './local-db.js', './vendor/qrcode.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

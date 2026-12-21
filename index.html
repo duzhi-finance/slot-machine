@@ -288,6 +288,7 @@ body.ritual .rays{opacity:.35}
         <div class="window"><div class="reels" id="reels"></div><div class="payline" aria-hidden="true"></div></div>
         <button class="pull" id="pull">拉一把</button>
         <form class="gate" id="gate" hidden novalidate>
+          <div id="sLine">
           <p class="step"><b>1</b>先加入「光美」官方 LINE 好友</p>
           <a class="line" id="addFriend" href="#" target="_blank" rel="noopener">
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><path fill="#06c755" d="M20 5C10.6 5 3 11.2 3 18.8c0 6.8 6 12.5 14.2 13.6.6.1 1.3.4 1.5.9.2.4.1 1.1.1 1.5l-.2 1.5c-.1.4-.3 1.7 1.5.9 1.8-.8 9.8-5.8 13.4-9.9C36 24.5 37 21.8 37 18.8 37 11.2 29.4 5 20 5z"/><path fill="#fff" d="M10.2 15.2v7.6c0 .4.3.7.7.7h3.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-2.9v-6.6c0-.4-.3-.7-.7-.7h-.3c-.4 0-.7.3-.7.7zm7.1 0v7.6c0 .4.3.7.7.7h.3c.4 0 .7-.3.7-.7v-7.6c0-.4-.3-.7-.7-.7H18c-.4 0-.7.3-.7.7zm3.3 0v7.6c0 .4.3.7.7.7h.3c.4 0 .7-.3.7-.7v-4.5l3.3 4.9c.1.2.4.3.6.3h.2c.4 0 .7-.3.7-.7v-7.6c0-.4-.3-.7-.7-.7h-.3c-.4 0-.7.3-.7.7v4.5l-3.3-4.9c-.1-.2-.4-.3-.6-.3h-.2c-.4 0-.7.3-.7.7zm8.1 0v7.6c0 .4.3.7.7.7h3.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-2.9v-1.6h2.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-2.9v-1.6h2.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-3.9c-.4 0-.7.3-.7.7z"/></svg></span>
@@ -296,7 +297,8 @@ body.ritual .rays{opacity:.35}
           </a>
           <div class="lineqr" id="lineQr" hidden><div class="qr" id="lineQrImg"></div><p>還沒加好友？<br>用<b>手機</b>掃描加入<br><span>LINE ID：@817bglal</span></p></div>
           <p class="friend">已經是好友？<b>不用再加</b>，直接看第 2 步</p>
-          <p class="step s2" id="s2"><b>2</b>填姓名與手機，一支手機抽一次</p>
+          </div>
+          <p class="step s2" id="fStep"><b>2</b>填姓名與手機，一支手機抽一次</p>
           <input type="text" id="fName" placeholder="姓名" autocomplete="name" maxlength="30" aria-label="姓名">
           <input type="tel" id="fPhone" placeholder="手機號碼 09xxxxxxxx" autocomplete="tel" inputmode="numeric" maxlength="13" aria-label="手機號碼">
           <label class="chk" id="chkWrap"><input type="checkbox" id="fOk">已出示光美官方 LINE 好友給店員看</label>
@@ -684,10 +686,13 @@ async function boot(){
 }
 function forget(){ me = null; try{ localStorage.removeItem(KEY+'-me'); }catch(e){} }
 if(CFG.LINE_OA_URL) $('addFriend').href = CFG.LINE_OA_URL;
-if(REMOTE){ $('chkWrap').hidden = true; $('s2').innerHTML = '<b>2</b>填資料與通關碼，一支手機抽一次'; }
+if(REMOTE){ $('chkWrap').hidden = true; $('fStep').innerHTML = '<b>2</b>填資料與通關碼，一支手機抽一次'; }
 else{
   // iPad 模式：顯示加好友 QR Code 給客人用手機掃，不用輸入通關碼
   $('fCode').hidden = true; document.querySelector('.codehint').hidden = true;
+  // 不需要加 LINE：只填姓名與手機
+  $('sLine').hidden = true; $('chkWrap').hidden = true;
+  $('fStep').classList.remove('s2'); $('fStep').innerHTML = '請填姓名與手機（一支手機抽一次）'; $('fStep').style.justifyContent = 'center';
   if(CFG.LINE_OA_URL && window.qrcode){
     try{ const q = qrcode(0, 'M'); q.addData(CFG.LINE_OA_URL); q.make(); $('lineQrImg').innerHTML = q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); $('lineQr').hidden = false; $('addFriend').hidden = true; }catch(e){}
   }
@@ -697,7 +702,7 @@ $('gate').onsubmit = e => {
   e.preventDefault();
   const name = $('fName').value.trim(), phone = okPhone($('fPhone').value);
   const code = $('fCode').value.trim();
-  const err = !name ? '請填寫姓名' : !phone ? '手機號碼格式不對，請填 09 開頭的 10 碼' : REMOTE && !code ? '請輸入通關碼（加入光美官方 LINE 就會收到）' : !REMOTE && !$('fOk').checked ? '請先出示光美官方 LINE 好友給店員看，再勾選' : '';
+  const err = !name ? '請填寫姓名' : !phone ? '手機號碼格式不對，請填 09 開頭的 10 碼' : REMOTE && !code ? '請輸入通關碼（加入光美官方 LINE 就會收到）' : '';
   $('fErr').textContent = err;
   if(err) return;
   me = {name, phone, code};

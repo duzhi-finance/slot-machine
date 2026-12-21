@@ -11,10 +11,10 @@ window.GM_CONFIG = {
 
   // 獎項：w = 機率權重；stock = 份數上限（null = 不限）
   PRIZES: [
-    {lv:'頭獎', title:'外泌體臉部保養', note:'價值 $3,500・90 分鐘', sym:'光', w:1,  stock:null},
-    {lv:'二獎', title:'外泌體養髮',     note:'價值 $3,500・90 分鐘', sym:'美', w:4,  stock:null},
-    {lv:'三獎', title:'耳燭',           note:'',                     sym:'福', w:20, stock:null},
-    {lv:'四獎', title:'水晶盤浴',       note:'價值 $1,400・40 分鐘', sym:'春', w:30, stock:null},
+    {lv:'頭獎', title:'外泌體臉部保養', note:'價值 $3,500・90 分鐘', sym:'光', w:1,  stock:5},
+    {lv:'二獎', title:'外泌體養髮',     note:'價值 $3,500・90 分鐘', sym:'美', w:4,  stock:10},
+    {lv:'三獎', title:'耳燭',           note:'',                     sym:'福', w:20, stock:15},
+    {lv:'四獎', title:'水晶盤浴',       note:'價值 $1,400・40 分鐘', sym:'春', w:30, stock:15},
     {lv:'普獎', title:'光美酒精噴霧',   note:'',                     sym:null, icon:'囍', w:45, stock:50}
   ],
 

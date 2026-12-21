@@ -79,6 +79,7 @@
         load().draws.map(x => { const p = prizes()[x.prize] || {}; return [t(x.at), x.name, '="' + x.phone + '"', p.lv, p.title, x.code, t(x.redeemed_at)]; }));
       return '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
     },
+    all: () => load().draws.slice().reverse().map(x => out(x, true)),
     clear(){ localStorage.removeItem(K); },
     count: () => load().draws.length
   };
