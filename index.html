@@ -20,7 +20,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Long+Cang&text=%E5%85%89%E7%BE%8E%E7%A6%8F%E6%98%A5&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#5a0c15;--bg2:#2f050b;--wine:#7a1420;--red:#c8222e;--gold:#e8c27a;--gold-hi:#fff1c9;--gold-lo:#a87a3a;--cream:#fbf3e2;--ink:#f8ecd6;--c:clamp(96px,24vw,150px)
   ;--foil:linear-gradient(100deg,#b8873f 0%,#f7dc9a 22%,#fff5d6 32%,#e0b468 48%,#a8762f 62%,#f2d08a 80%,#c9974a 100%)}
@@ -62,7 +61,7 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .cab{position:relative;width:100%;padding:5px;border-radius:34px;background:var(--foil);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 60px rgba(232,194,122,.18)}
 .cab-in{position:relative;border-radius:30px;padding:46px 18px 18px;background:radial-gradient(ellipse at 50% 0,#a82430,#7a1420 55%,#5e0d17);box-shadow:inset 0 0 0 2px rgba(255,241,201,.25),inset 0 -10px 30px rgba(0,0,0,.3)}
 .crest{position:absolute;left:50%;top:-34px;width:68px;height:68px;margin-left:-34px;transform:rotate(45deg);border-radius:8px;background:linear-gradient(135deg,#e0333f,#a5141f);border:4px solid #f0cf8a;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.15);display:grid;place-items:center;z-index:3}
-.crest span{transform:rotate(-45deg);font:400 40px/1 "Long Cang","Noto Serif TC",serif;-webkit-text-stroke:.03em currentColor;color:#f6d48e;text-shadow:0 2px 0 #6e0c14}
+.crest span{transform:rotate(-45deg);font:900 34px/1 "Noto Serif TC",serif;color:#f6d48e;text-shadow:0 2px 0 #6e0c14}
 .corner{position:absolute;width:46px;opacity:.85}
 .corner.a{left:10px;top:10px}.corner.b{right:10px;top:10px;transform:scaleX(-1)}
 .dots{display:flex;justify-content:center;gap:clamp(8px,2.4vw,14px);margin:0 0 16px}
@@ -82,11 +81,11 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .cell{height:var(--c);display:grid;place-items:center}
 
 /* coins */
-.coin{position:relative;width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:400 calc(var(--c)*.44)/1 "Long Cang","Noto Serif TC",serif;-webkit-text-stroke:.025em currentColor;padding-bottom:.04em;color:#7a1420;
+.coin{position:relative;width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:900 calc(var(--c)*.36)/1 "Noto Serif TC",serif;color:#7a1420;
   background:radial-gradient(circle at 50% 50%,#f8e2ae 0 52%,#d9ab5f 53% 55%,#f6dc9f 56% 70%,#b98336 71% 74%,#f1d28f 75% 100%);
   box-shadow:0 8px 14px rgba(70,25,10,.35),inset 0 -6px 10px rgba(130,80,25,.45),inset 0 4px 8px rgba(255,250,230,.8);text-shadow:0 1px 0 rgba(255,245,215,.9),0 -1px 0 rgba(90,20,20,.35)}
 .coin::after{content:"";position:absolute;left:18%;top:10%;width:40%;height:24%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.75),transparent);transform:rotate(-20deg);pointer-events:none}
-.coin.red{font-family:"Noto Serif TC",serif;font-weight:900;-webkit-text-stroke:0;font-size:calc(var(--c)*.36);color:#ffdc8f;text-shadow:0 1px 0 #5c0810;
+.coin.red{color:#ffdc8f;text-shadow:0 1px 0 #5c0810;
   background:radial-gradient(circle at 50% 50%,#d52c38 0 52%,#f0c777 53% 55%,#b5182a 56% 70%,#f0c777 71% 74%,#9a1220 75% 100%);box-shadow:0 8px 14px rgba(70,25,10,.35),inset 0 -6px 10px rgba(60,0,10,.5),inset 0 4px 8px rgba(255,170,160,.5)}
 .hit .coin{animation:pop .55s ease-in-out infinite alternate}
 @keyframes pop{to{transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,241,201,.8),0 0 30px 6px #ffd98a}}
@@ -126,7 +125,7 @@ h2::after{transform:scaleX(-1)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .list li{display:grid;grid-template-columns:56px 60px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:rgba(255,241,201,.05);border:1px solid rgba(232,194,122,.28)}
 .list li.top{background:linear-gradient(100deg,rgba(232,194,122,.24),rgba(232,194,122,.06));border-color:var(--gold);box-shadow:0 0 24px rgba(232,194,122,.15)}
-.list .coin{width:56px;font-size:30px;box-shadow:0 4px 8px rgba(0,0,0,.3),inset 0 -3px 6px rgba(130,80,25,.45)}
+.list .coin{width:56px;font-size:25px;box-shadow:0 4px 8px rgba(0,0,0,.3),inset 0 -3px 6px rgba(130,80,25,.45)}
 .list .lv{font:900 19px "Noto Serif TC",serif;color:var(--gold)}
 .list .t{font-size:17px;line-height:1.45}
 .list .pct{display:block;font-size:13px;opacity:.6}
@@ -143,7 +142,7 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
 .card{position:relative;width:min(100%,360px);padding:212px 24px 26px;border-radius:26px;text-align:center;overflow:hidden;background:linear-gradient(180deg,#d42a36,#a3121f);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,150,.35);animation:in .55s cubic-bezier(.2,1.3,.4,1)}
 @keyframes in{from{transform:translateY(40px) scale(.8);opacity:0}}
 .card::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:140px;border-radius:0 0 50% 50%/0 0 70% 70%;background:linear-gradient(180deg,#e33a46,#bb1a27);box-shadow:0 6px 12px rgba(80,0,10,.45)}
-.card .seal{position:absolute;left:50%;top:92px;margin-left:-50px;width:100px;font-size:56px;z-index:1}
+.card .seal{position:absolute;left:50%;top:92px;margin-left:-50px;width:100px;font-size:46px;z-index:1}
 .card .kicker{margin:0;color:var(--gold-hi);font:700 17px "Noto Serif TC",serif;letter-spacing:.25em}
 .card h3{margin:8px 0 0;font:900 28px/1.3 "Noto Serif TC",serif;color:#fff6e0}
 .card .code{background:rgba(60,0,10,.35);border-color:#ffdc8f}
@@ -155,7 +154,7 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
 .bit.p{width:12px;height:12px;border-radius:60% 0 60% 0}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 
-@media(max-width:520px){.lever{display:none}.cab-in{padding:42px 12px 14px}.reels{gap:5px;padding:6px}.list li{grid-template-columns:48px 52px minmax(0,1fr);gap:10px;padding:10px 12px}.list .coin{width:48px;font-size:26px}.plum.tl{display:none}.corner{width:34px}}
+@media(max-width:520px){.lever{display:none}.cab-in{padding:42px 12px 14px}.reels{gap:5px;padding:6px}.list li{grid-template-columns:48px 52px minmax(0,1fr);gap:10px;padding:10px 12px}.list .coin{width:48px;font-size:22px}.plum.tl{display:none}.corner{width:34px}}
 @media(prefers-reduced-motion:reduce){.lantern,h1,.dots i,.hit .coin,.pull::after,.card{animation:none}.bit{display:none}}
 </style>
 </head>
