@@ -25,12 +25,12 @@ pre{margin:0;max-height:55vh;overflow:auto;padding:14px;border-radius:12px;backg
 <main>
   <h1>複製資料庫設定</h1>
   <p>按下面的按鈕，整份設定就會複製好，再到 Supabase 的 SQL Editor 貼上、按 Run。</p>
-  <label for="cid">1. LINE Login 的 Channel ID</label>
-  <input id="cid" autocomplete="off" inputmode="numeric" placeholder="例如 2001234567">
-  <p class="hint">LINE Developers → 你的 LINE Login channel → Basic settings 最上面的數字</p>
-  <label for="pin">2. 設一組店員核銷密碼</label>
+  <label for="pin">1. 設一組店員核銷密碼</label>
   <input id="pin" autocomplete="off" placeholder="例如 4～8 位數字">
   <p class="hint">店員在核銷頁輸入這組密碼才能兌換。只存在你的資料庫，不會傳給別人。</p>
+  <label for="pass">2. 設一組開運通關碼</label>
+  <input id="pass" autocomplete="off" placeholder="例如 福氣滿滿">
+  <p class="hint">寫在 LINE 官方帳號的「加入好友歡迎訊息」和「抽獎」關鍵字自動回應裡。客人要輸入這組才能抽。</p>
   <label>3. 複製</label>
   <button id="copy" disabled>載入中…</button>
   <p id="msg" role="status"></p>
@@ -38,19 +38,19 @@ pre{margin:0;max-height:55vh;overflow:auto;padding:14px;border-radius:12px;backg
 </main>
 <script>
 {
-const sql = document.getElementById('sql'), pin = document.getElementById('pin'), cid = document.getElementById('cid'), btn = document.getElementById('copy'), msg = document.getElementById('msg');
+const sql = document.getElementById('sql'), pin = document.getElementById('pin'), pass = document.getElementById('pass'), btn = document.getElementById('copy'), msg = document.getElementById('msg');
 let base = '';
 function show(){
-  const v = pin.value.trim().replace(/'/g, "''"), c = cid.value.replace(/\D/g, '');
-  sql.textContent = base + `\n-- LINE Channel ID 與店員核銷密碼\nupdate public.settings set line_channel_id = '${c}', staff_pin = '${v}' where id = 1;\n`;
+  const v = pin.value.trim().replace(/'/g, "''"), c = pass.value.trim().replace(/'/g, "''");
+  sql.textContent = base + `\n-- 店員核銷密碼、開運通關碼\nupdate public.settings set staff_pin = '${v}', pass_code = '${c}' where id = 1;\n`;
 }
-pin.oninput = cid.oninput = show;
+pin.oninput = pass.oninput = show;
 fetch('setup.sql', {cache: 'no-store'}).then(r => r.text()).then(t => {
   base = t; show(); btn.disabled = false; btn.textContent = '複製全部設定';
 }).catch(() => { btn.textContent = '載入失敗，請重新整理'; });
 btn.onclick = async () => {
-  if(!/^\d{6,}$/.test(cid.value.trim())){ msg.style.color = '#ffb4a8'; msg.textContent = '請先填 LINE Login 的 Channel ID（一串數字）'; cid.focus(); return; }
   if(!pin.value.trim()){ msg.style.color = '#ffb4a8'; msg.textContent = '請先在上面設一組店員密碼'; pin.focus(); return; }
+  if(!pass.value.trim()){ msg.style.color = '#ffb4a8'; msg.textContent = '請設一組開運通關碼'; pass.focus(); return; }
   msg.style.color = '';
   try { await navigator.clipboard.writeText(sql.textContent); msg.textContent = '已複製！到 Supabase 的 SQL Editor 貼上就好。'; }
   catch(e){

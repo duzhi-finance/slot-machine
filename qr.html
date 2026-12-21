@@ -47,7 +47,7 @@ h1{margin:12px 0 0;font:900 clamp(40px,8vw,76px)/1.1 "Noto Serif TC",serif;lette
 {
 const CFG = window.GM_CONFIG || {};
 const site = new URL('./', location.href).href;
-const url = CFG.LIFF_ID ? `https://liff.line.me/${CFG.LIFF_ID}?from=store` : site + '?from=store';
+const url = site + '?from=store';
 try{
   const q = qrcode(0, 'M'); q.addData(url); q.make();
   document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 4, scalable: true});

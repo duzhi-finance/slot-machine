@@ -154,9 +154,8 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .gate .chk{display:flex;align-items:center;gap:10px;margin:4px 0 12px;text-align:left;font:500 15px/1.4 "Noto Serif TC",serif;color:var(--cream);cursor:pointer}
 .gate .chk input{flex:none;width:22px;height:22px;accent-color:#c9a14a}
 .gate .go{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(#f3d98f,#c9a14a);color:#5a0c15;font:900 20px/1 "Noto Serif TC",serif;letter-spacing:.2em;box-shadow:0 4px 0 #8a6a25}
-.gate .ok{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(6,199,85,.16);border:1px solid rgba(6,199,85,.55);font:500 15px/1.5 "Noto Serif TC",serif;color:var(--cream)}
-.gate .ok b{color:#5fe39a}
-.gate [hidden]{display:none!important}
+.gate .codehint{margin:-2px 0 14px;font:500 14px/1.7 "Noto Serif TC",serif;color:rgba(248,236,214,.85);text-align:center}
+.gate .codehint b{color:var(--gold)}
 .gate .err{min-height:1.4em;margin:10px 0 0;color:#ffd0c8;font-size:14px}
 .gate .again{margin-top:10px;min-height:44px;width:100%;border-radius:12px;border:1px solid rgba(232,194,122,.6);background:none;color:var(--gold);font:500 15px "Noto Serif TC",serif}
 .pull[hidden]{display:none}
@@ -282,24 +281,19 @@ body.ritual .rays{opacity:.35}
         <div class="window"><div class="reels" id="reels"></div><div class="payline" aria-hidden="true"></div></div>
         <button class="pull" id="pull">拉一把</button>
         <form class="gate" id="gate" hidden novalidate>
-          <div id="sLine">
           <p class="step"><b>1</b>先加入「光美」官方 LINE 好友</p>
           <a class="line" id="addFriend" href="#" target="_blank" rel="noopener">
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><path fill="#06c755" d="M20 5C10.6 5 3 11.2 3 18.8c0 6.8 6 12.5 14.2 13.6.6.1 1.3.4 1.5.9.2.4.1 1.1.1 1.5l-.2 1.5c-.1.4-.3 1.7 1.5.9 1.8-.8 9.8-5.8 13.4-9.9C36 24.5 37 21.8 37 18.8 37 11.2 29.4 5 20 5z"/><path fill="#fff" d="M10.2 15.2v7.6c0 .4.3.7.7.7h3.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-2.9v-6.6c0-.4-.3-.7-.7-.7h-.3c-.4 0-.7.3-.7.7zm7.1 0v7.6c0 .4.3.7.7.7h.3c.4 0 .7-.3.7-.7v-7.6c0-.4-.3-.7-.7-.7H18c-.4 0-.7.3-.7.7zm3.3 0v7.6c0 .4.3.7.7.7h.3c.4 0 .7-.3.7-.7v-4.5l3.3 4.9c.1.2.4.3.6.3h.2c.4 0 .7-.3.7-.7v-7.6c0-.4-.3-.7-.7-.7h-.3c-.4 0-.7.3-.7.7v4.5l-3.3-4.9c-.1-.2-.4-.3-.6-.3h-.2c-.4 0-.7.3-.7.7zm8.1 0v7.6c0 .4.3.7.7.7h3.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-2.9v-1.6h2.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-2.9v-1.6h2.9c.4 0 .7-.3.7-.7v-.3c0-.4-.3-.7-.7-.7h-3.9c-.4 0-.7.3-.7.7z"/></svg></span>
             <span class="tx"><span class="t1">加入光美官方 LINE</span><span class="t2" id="oaId">搜尋 ID：@817bglal</span></span>
             <span class="go2" aria-hidden="true">›</span>
           </a>
-          <p class="friend" id="fNote">已經是好友？<b>不用再加</b>，直接填下面</p>
-          <button type="button" class="again" id="recheck" hidden>我加好了，繼續</button>
-          </div>
-          <div id="sInfo">
-          <p class="ok" id="okLine" hidden></p>
-          <p class="step s2" id="s2"><b>2</b>留下姓名與手機，一支手機抽一次</p>
+          <p class="friend">已經是好友？<b>不用再加</b>，直接看第 2 步</p>
+          <p class="step s2"><b>2</b>填姓名、手機與通關碼，一支手機抽一次</p>
           <input type="text" id="fName" placeholder="姓名" autocomplete="name" maxlength="30" aria-label="姓名">
           <input type="tel" id="fPhone" placeholder="手機號碼 09xxxxxxxx" autocomplete="tel" inputmode="numeric" maxlength="13" aria-label="手機號碼">
-          <label class="chk"><input type="checkbox" id="fOk">我已經是光美官方 LINE 好友</label>
+          <input type="text" id="fCode" placeholder="開運通關碼" autocomplete="off" maxlength="30" aria-label="開運通關碼">
+          <p class="codehint">加好友後，光美會傳<b>通關碼</b>給你<br>已經是好友？在聊天室傳「<b>抽獎</b>」就會收到</p>
           <button class="go" id="fGo">開始抽獎</button>
-          </div>
           <p class="err" id="fErr" role="alert"></p>
         </form>
         <p class="left" id="left" role="status" aria-live="polite"></p>
@@ -377,10 +371,9 @@ const SOUND = true;                    // 一開始聲音是否開啟（客人�
    上面的 PRIZES 只用在示範模式；正式模式的獎項以資料庫為準
 ================================================================ */
 const CFG = window.GM_CONFIG || {};
-const ONLINE = !!(CFG.LIFF_ID && CFG.SUPABASE_URL && CFG.SUPABASE_KEY);
+const ONLINE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY);
 const FROM = new URLSearchParams(location.search).get('from') === 'store' ? 'store' : 'online';
 let ready = !ONLINE, isOpen = true, soldOut = false;
-let token = null, isFriend = !ONLINE, lineName = '';
 let me = null;                         // {name, phone}：填過的姓名與手機
 try { if(!ONLINE) me = JSON.parse(localStorage.getItem(KEY+'-me')); } catch(e){}
 const okPhone = v => { const d = String(v||'').replace(/\D/g,'').replace(/^8869/,'09'); return /^09\d{8}$/.test(d) ? d : null; };
@@ -393,7 +386,7 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 let total = PRIZES.reduce((a,p)=>a+(p.w||0),0);
 
 let st = {used:0, wins:[]};
-try { if(!ONLINE) Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
 let busy = false;
 let soundOn = SOUND;
 try { const v = localStorage.getItem('gm-sound'); if(v!==null) soundOn = v==='1'; } catch(e){}
@@ -481,17 +474,11 @@ function makeCode(){
 
 function render(){
   const left = SPINS - st.used;
-  const gated = ready && left>0 && isOpen && !soldOut && (!me || !isFriend);
-  if(ONLINE){
-    $('sLine').hidden = isFriend; $('sInfo').hidden = !isFriend;
-    $('recheck').hidden = false; $('fNote').hidden = true;
-    $('fName').hidden = $('fOk').parentNode.hidden = true;
-    $('okLine').hidden = false; $('okLine').innerHTML = `✓ 已確認是光美官方 LINE 好友${lineName?`：<b>${esc(lineName)}</b>`:''}`;
-    $('s2').innerHTML = '<b>2</b>留下手機號碼，兌換時核對用';
-  }
+  const gated = ready && !me && left>0 && isOpen && !soldOut;
   $('gate').hidden = !gated;
   $('pull').hidden = gated;
-  $('reset').hidden = ONLINE || !TEST_MODE;
+  $('reset').hidden = ONLINE ? !(st.used>=SPINS && !busy) : !TEST_MODE;
+  $('reset').textContent = ONLINE ? '換下一位抽獎' : '測試用：重新抽';
   $('pull').disabled = $('lever').disabled = busy || left<=0 || !ready || gated || !isOpen || soldOut;
   $('left').innerHTML = !ready ? '連線中…' : busy ? '好運轉動中…' : left<=0 ? '機會用完囉，感謝參加！'
     : !isOpen ? '活動已結束，感謝參與！' : soldOut ? '獎品已全部送完，感謝參與！' : gated ? '' : `你還有 <b>${left}</b> 次機會`;
@@ -520,13 +507,13 @@ function wishDone(){
   document.body.classList.add('ritual');
   if(!ONLINE){ setTimeout(()=>spin(localDraw()), reduce ? 0 : 500); return; }
   busy = true; render(); $('left').textContent = '好運連線中…';
-  rpc('draw', {p_token: token, p_phone: me.phone, p_channel: FROM}).then(r => {
+  rpc('draw', {p_phone: me.phone, p_name: me.name, p_code: me.code, p_channel: FROM}).then(r => {
     busy = false;
     if(r.status==='ok') return setTimeout(()=>spin(r.draw), reduce ? 0 : 300);
     document.body.classList.remove('ritual');
-    if(r.status==='already'){ st.used = 1; st.wins = [r.draw]; render(); $('left').textContent = '你已經抽過囉！兌換券在下方'; return; }
-    if(r.status==='not_friend'){ isFriend = false; me = null; render(); $('left').textContent = ''; return; }
-    if(r.status==='bad_phone' || r.status==='phone_used'){ me = null; render(); $('fErr').textContent = r.status==='phone_used' ? '這支手機號碼已經抽過了' : '手機號碼格式不對，請再確認一次'; return; }
+    if(r.status==='already'){ st.used = 1; st.wins = [r.draw]; save(); render(); $('left').textContent = '這支手機已經抽過囉！結果在下方'; return; }
+    if(r.status==='bad_code'){ forget(); render(); $('fErr').textContent = '通關碼不對喔！加入光美官方 LINE 就會收到'; $('fCode').focus(); return; }
+    if(r.status==='bad_phone' || r.status==='bad_name'){ forget(); render(); $('fErr').textContent = '姓名或手機號碼不正確，請再確認一次'; return; }
     if(r.status==='closed') isOpen = false;
     if(r.status==='sold_out') soldOut = true;
     render();
@@ -670,42 +657,29 @@ function usePrizes(list){
   renderList();
 }
 async function refresh(){
-  const [list, my] = await Promise.all([rpc('prize_list'), rpc('my_draw', {p_token: token})]);
-  usePrizes(list);
-  soldOut = list.length>0 && list.every(p=>p.sold_out);
-  isFriend = my.is_friend; isOpen = my.open; lineName = my.name || '';
-  if(my.draw){ st.used = 1; st.wins = [my.draw]; } else { st.used = 0; st.wins = []; }
+  const list = await rpc('prize_list');
+  usePrizes(list.prizes);
+  soldOut = list.prizes.length>0 && list.prizes.every(p=>p.sold_out);
+  isOpen = list.open;
   ready = true; render();
 }
 async function boot(){
   if(!ONLINE) return;
   render();
-  try{
-    await loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js');
-    await liff.init({liffId: CFG.LIFF_ID});
-    if(!liff.isLoggedIn()){ liff.login({redirectUri: location.href}); return; }
-    token = liff.getAccessToken();
-    await refresh();
-  }catch(err){
-    console.error(err);
-    if(/invalid_token/.test(err.code||'') && window.liff){ liff.logout(); liff.login({redirectUri: location.href}); return; }
-    $('left').textContent = '連線失敗，請重新整理頁面再試一次';
-  }
+  try{ await refresh(); }
+  catch(err){ console.error(err); $('left').textContent = '連線失敗，請重新整理頁面再試一次'; }
 }
 function forget(){ me = null; try{ localStorage.removeItem(KEY+'-me'); }catch(e){} }
 if(CFG.LINE_OA_URL) $('addFriend').href = CFG.LINE_OA_URL;
-$('addFriend').onclick = e => {
-  if(!CFG.LINE_OA_URL){ e.preventDefault(); $('fErr').textContent = '（示範模式：還沒設定官方 LINE 連結）'; return; }
-  if(window.liff && liff.isInClient && liff.isInClient()){ e.preventDefault(); liff.openWindow({url: CFG.LINE_OA_URL, external: false}); }
-};
-$('recheck').onclick = () => { $('left').textContent = '確認中…'; refresh().then(()=>{ if(!isFriend) $('left').textContent = '還沒看到你加入好友喔，加好後再按一次'; }).catch(()=>{ $('left').textContent = '連線不穩，請再試一次'; }); };
+$('addFriend').onclick = e => { if(!CFG.LINE_OA_URL){ e.preventDefault(); $('fErr').textContent = '（示範模式：還沒設定官方 LINE 連結）'; } };
 $('gate').onsubmit = e => {
   e.preventDefault();
-  const name = ONLINE ? lineName : $('fName').value.trim(), phone = okPhone($('fPhone').value);
-  const err = !ONLINE && !name ? '請填寫姓名' : !phone ? '手機號碼格式不對，請填 09 開頭的 10 碼' : !ONLINE && !$('fOk').checked ? '請先加入光美官方 LINE 好友（已經是好友也請勾選）' : '';
+  const name = $('fName').value.trim(), phone = okPhone($('fPhone').value);
+  const code = $('fCode').value.trim();
+  const err = !name ? '請填寫姓名' : !phone ? '手機號碼格式不對，請填 09 開頭的 10 碼' : !code ? '請輸入通關碼（加入光美官方 LINE 就會收到）' : '';
   $('fErr').textContent = err;
   if(err) return;
-  me = {name, phone};
+  me = {name, phone, code};
   if(!ONLINE) try{ localStorage.setItem(KEY+'-me', JSON.stringify(me)); }catch(e){}
   render(); ritual();
 };
