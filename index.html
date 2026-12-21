@@ -141,7 +141,54 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
 .modal.show{display:grid}
 .card{position:relative;width:min(100%,360px);padding:212px 24px 26px;border-radius:26px;text-align:center;overflow:hidden;background:linear-gradient(180deg,#d42a36,#a3121f);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,150,.35);animation:in .55s cubic-bezier(.2,1.3,.4,1)}
 @keyframes in{from{transform:translateY(40px) scale(.8);opacity:0}}
-.card::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:140px;border-radius:0 0 50% 50%/0 0 70% 70%;background:linear-gradient(180deg,#e33a46,#bb1a27);box-shadow:0 6px 12px rgba(80,0,10,.45)}
+.flap{position:absolute;left:-10%;right:-10%;top:0;height:140px;border-radius:0 0 50% 50%/0 0 70% 70%;background:linear-gradient(180deg,#e33a46,#bb1a27);box-shadow:0 6px 12px rgba(80,0,10,.45);transform-origin:50% 0;transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .8s;z-index:1}
+.card.open .flap{transform:perspective(700px) rotateX(175deg);opacity:0}
+.card.drop{animation:drop .9s cubic-bezier(.2,1.25,.4,1)}
+@keyframes drop{from{transform:translateY(-70vh) rotate(-8deg);opacity:0}}
+.card.sealed .inner{visibility:hidden}
+.card.open .inner>*{animation:rise .55s both}
+.card.open .inner>*:nth-child(2){animation-delay:.12s}.card.open .inner>*:nth-child(3){animation-delay:.24s}.card.open .inner>*:nth-child(4){animation-delay:.36s}.card.open .inner>*:nth-child(5){animation-delay:.48s}.card.open .inner>*:nth-child(6){animation-delay:.6s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.tap{position:absolute;inset:0;z-index:3;border:0;background:none;color:var(--gold-hi);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 30%;gap:6px}
+.tap b{font:900 28px/1.2 "Noto Serif TC",serif;letter-spacing:.3em;padding-left:.3em;animation:beat 1.2s ease-in-out infinite}
+.tap small{font-size:14px;color:#ffe8c2}
+@keyframes beat{50%{transform:scale(1.08);text-shadow:0 0 18px #ffd98a}}
+.card.open .tap{display:none}
+.seal.flip{animation:flip .7s ease-in-out}
+@keyframes flip{50%{transform:rotateY(90deg) scale(1.2)}}
+.card.sealed .seal{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,241,201,.6),0 0 34px 10px #ffd98a}}
+
+/* wish */
+.wish{position:fixed;inset:0;z-index:8;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 42%,rgba(130,24,34,.94),rgba(18,0,4,.98))}
+.wish.show{display:grid;animation:fade .7s}
+.wish.out{animation:fadeout .6s forwards}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+.wish .orb{width:150px;margin:0 auto 30px;font-size:68px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.92);box-shadow:0 0 18px 4px rgba(255,217,138,.3)}50%{transform:scale(1.05);box-shadow:0 0 70px 20px rgba(255,217,138,.6)}}
+.wish h3{margin:0;font:900 30px/1.4 "Noto Serif TC",serif;color:var(--gold-hi);letter-spacing:.12em}
+.wish p{margin:12px 0 0;font:500 17px/1.9 "Noto Serif TC",serif;color:var(--cream)}
+.wish .breath{margin:18px 0 30px;font-size:20px;color:var(--gold);letter-spacing:.4em;min-height:1.9em;transition:opacity .8s}
+.wish .pull{width:min(100%,300px);margin:0 auto;letter-spacing:.15em;padding-left:.15em;font-size:22px}
+
+/* ritual: dim everything but the machine */
+.lantern,.plum,header,.mine,h2,.list,.terms,.test,footer{transition:opacity 1s}
+body.ritual .lantern,body.ritual .plum,body.ritual header,body.ritual .mine,body.ritual h2,body.ritual .list,body.ritual .terms,body.ritual .test,body.ritual footer{opacity:.12}
+.stage{position:relative}
+.cab{z-index:1}
+.rays{position:absolute;left:50%;top:45%;width:min(170vw,1100px);aspect-ratio:1;translate:-50% -50%;pointer-events:none;opacity:0;transition:opacity 1s;
+  background:repeating-conic-gradient(rgba(255,226,150,.38) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);animation:turn 14s linear infinite}
+body.ritual .rays{opacity:.35}
+.rays.on{opacity:1!important}
+@keyframes turn{to{rotate:360deg}}
+.reel.tense{box-shadow:0 0 0 3px #ffe7a8,0 0 28px 8px rgba(255,217,138,.8);animation:tense .45s ease-in-out infinite alternate;z-index:1}
+@keyframes tense{to{box-shadow:0 0 0 3px #fff,0 0 52px 16px #ffd98a}}
+.cab.shake{animation:shake .09s linear 8}
+@keyframes shake{25%{transform:translate(2px,-1px)}75%{transform:translate(-2px,1px)}}
+.flash{position:fixed;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,250,225,.95),rgba(255,214,130,.6) 40%,transparent 75%);opacity:0}
+.flash.go{animation:flash 1s ease-out}
+@keyframes flash{15%{opacity:1}}
 .card .seal{position:absolute;left:50%;top:92px;margin-left:-50px;width:100px;font-size:46px;z-index:1}
 .card .kicker{margin:0;color:var(--gold-hi);font:700 17px "Noto Serif TC",serif;letter-spacing:.25em}
 .card h3{margin:8px 0 0;font:900 28px/1.3 "Noto Serif TC",serif;color:#fff6e0}
@@ -155,7 +202,7 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 
 @media(max-width:520px){.lever{display:none}.cab-in{padding:42px 12px 14px}.reels{gap:5px;padding:6px}.list li{grid-template-columns:48px 52px minmax(0,1fr);gap:10px;padding:10px 12px}.list .coin{width:48px;font-size:22px}.plum.tl{display:none}.corner{width:34px}}
-@media(prefers-reduced-motion:reduce){.lantern,h1,.dots i,.hit .coin,.pull::after,.card{animation:none}.bit{display:none}}
+@media(prefers-reduced-motion:reduce){.lantern,h1,.dots i,.hit .coin,.pull::after,.card,.card.drop,.wish .orb,.tap b,.rays,.reel.tense,.cab.shake,.seal.flip,.card.sealed .seal,.card.open .inner>*,.wish.show{animation:none}.bit,.flash{display:none}.flap{transition:none}}
 </style>
 </head>
 <body>
@@ -172,6 +219,7 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
 
 <main>
   <div class="stage">
+    <div class="rays" id="rays" aria-hidden="true"></div>
     <section class="cab" id="cab" aria-label="拉霸機">
       <div class="cab-in">
         <div class="crest" aria-hidden="true"><span>福</span></div>
@@ -200,16 +248,31 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
 <footer>光美 · 新春快樂 · 活動內容以現場公告為準</footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="card">
-    <div class="coin seal" id="mCoin"></div>
-    <p class="kicker" id="mLv"></p>
-    <h3 id="mTitle"></h3>
-    <p class="note" id="mNote"></p>
-    <div class="code" id="mCode"></div>
-    <p class="how">請截圖此畫面，到店出示兌換</p>
-    <button class="pull" id="mClose">收下紅包</button>
+  <div class="card sealed" id="env">
+    <div class="flap"></div>
+    <div class="coin seal" id="mCoin">福</div>
+    <div class="inner">
+      <p class="kicker" id="mLv"></p>
+      <h3 id="mTitle"></h3>
+      <p class="note" id="mNote"></p>
+      <div class="code" id="mCode"></div>
+      <p class="how">請截圖此畫面，到店出示兌換</p>
+      <button class="pull" id="mClose">收下紅包</button>
+    </div>
+    <button class="tap" id="openEnv"><b>拆紅包</b><small>輕觸紅包，看看你的新年好運</small></button>
   </div>
 </div>
+
+<div class="wish" id="wish" role="dialog" aria-modal="true" aria-labelledby="wishT">
+  <div>
+    <div class="coin orb" aria-hidden="true">願</div>
+    <h3 id="wishT">許一個新年願望</h3>
+    <p>閉上眼睛，深呼吸<br>在心裡默念你的願望</p>
+    <p class="breath" id="breath" aria-hidden="true">吸氣</p>
+    <button class="pull" id="wishGo">許好願了，開運！</button>
+  </div>
+</div>
+<div class="flash" id="flash" aria-hidden="true"></div>
 
 <script>
 {
@@ -278,6 +341,13 @@ const sfx = {
   spinStart(){ if(!audio()) return; clearInterval(tickT); tickT = setInterval(()=>{ if(soundOn && ac) noise(0,.018,.12,3200); }, 75); },
   stop(i){ if(!audio()) return; tone(140-i*15,0,.22,'sine',.4,70); noise(0,.05,.2,900); },
   spinEnd(){ clearInterval(tickT); },
+  chime(){ if(!audio()) return; [1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.22,2.4,'sine',.07)); tone(784,0,3,'sine',.05); },
+  drum(){ if(!soundOn || !ac) return; noise(0,.07,.4,160); tone(95,0,.12,'sine',.3,60); },
+  roll(ms){ if(!audio()) return; let t = 0, gap = 260; while(t < ms){ setTimeout(sfx.drum, t); t += gap; gap = Math.max(45, gap*.86); } },
+  gong(){ if(!audio()) return; tone(98,0,3.2,'sine',.45,90); tone(196,0,2.2,'sine',.14,188); tone(294,0,1.6,'triangle',.05); noise(0,.6,.14,380); },
+  whoosh(){ if(!audio()) return; tone(300,0,.5,'sine',.08,900); noise(0,.45,.12,1200); },
+  tear(){ if(!audio()) return; noise(0,.3,.3,2600); noise(.08,.25,.2,1800); },
+  crackers(){ if(!audio()) return; for(let i=0;i<34;i++){ const t = Math.random()*1.8; noise(t,.035,.55,900+Math.random()*2600); if(Math.random()<.3) tone(60,t,.08,'sine',.25,40); } },
   win(big){
     if(!audio()) return;
     // 五聲音階的喜氣小旋律 + 銅鑼
@@ -311,7 +381,9 @@ function drawPrize(){
 function faces(p){
   if(p.sym) return [p.sym,p.sym,p.sym];
   const pool = [...SYMS];
-  return [0,1,2].map(()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  const f = [0,1,2].map(()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  if(Math.random() < .5) f[1] = f[0];          // 前兩枚一樣、最後一枚不同：製造「差一點」的緊張感
+  return f;
 }
 function makeCode(){
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -323,10 +395,30 @@ function render(){
   $('pull').disabled = $('lever').disabled = busy || left<=0;
   $('left').innerHTML = busy ? '好運轉動中…' : left>0 ? `你還有 <b>${left}</b> 次機會` : '機會用完囉，感謝參加！';
   const m = $('mine');
-  m.hidden = !st.wins.length;
+  m.hidden = !st.wins.length || busy;          // 紅包拆開前不先揭曉
   m.innerHTML = st.wins.map(w=>`<p class="k">你抽中的是</p><p class="p">${w.lv}・${w.title}</p>${w.note?`<p class="note">${w.note}</p>`:''}<div class="code">${w.code}</div><small>請截圖此畫面，到店出示兌換</small>`).join('<hr style="border:0;border-top:1px solid rgba(232,194,122,.3);margin:18px 0">');
 }
 
+/* 儀式一：許願 */
+let breathT = null;
+function ritual(){
+  if(busy || st.used>=SPINS) return;
+  audio(); sfx.chime();
+  const w = $('wish'); w.classList.remove('out'); w.classList.add('show');
+  let i = 0; $('breath').textContent = '吸氣';
+  clearInterval(breathT);
+  breathT = setInterval(()=>{ $('breath').textContent = (++i % 2) ? '吐氣' : '吸氣'; }, 2000);
+  $('wishGo').focus();
+}
+function wishDone(){
+  clearInterval(breathT);
+  const w = $('wish'); w.classList.add('out');
+  setTimeout(()=>w.classList.remove('show','out'), reduce ? 0 : 600);
+  document.body.classList.add('ritual');
+  setTimeout(spin, reduce ? 0 : 500);
+}
+
+/* 儀式二：轉動與懸念 */
 function spin(){
   if(busy || st.used>=SPINS) return;
   busy = true;
@@ -334,49 +426,81 @@ function spin(){
   const win = {lv:p.lv, title:p.title, note:p.note||'', sym:p.sym||p.icon||'囍', code:makeCode(), at:Date.now()};
   st.used++; st.wins.push(win); save();          // saved before the reels stop, so reloading can't re-roll
   render();
+  const say = t => { $('left').textContent = t; };
+  say('好運轉動中…');
   sfx.pull(); setTimeout(sfx.spinStart, reduce?0:200);
   $('lever').classList.add('down'); setTimeout(()=>$('lever').classList.remove('down'), 350);
   $('reels').classList.add('spinning');
-  document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit'));
+  document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit','tense'));
+  const tense = f[0]===f[1];
+  const D = reduce ? [300,300,300] : [1700, 2700, tense ? 5600 : 4000];
   const h = $('s0').firstElementChild.offsetHeight;
   let done = 0;
   f.forEach((sym,r)=>{
     const s = $('s'+r);
-    const n = reduce ? 3 : 22 + r*9;
+    const n = reduce ? 3 : Math.round(D[r]/70);
     const list = [sym, ...Array.from({length:n},()=>pick(SYMS)), s.textContent.trim() || '光'];
     s.innerHTML = list.map(x=>`<div class="cell">${coin(x)}</div>`).join('');
     s.style.transition = 'none';
     s.style.transform = `translateY(${-(list.length-1)*h}px)`;
     s.offsetHeight;
-    const d = reduce ? 300 : 1600 + r*700;
-    s.style.transition = `transform ${d}ms cubic-bezier(.2,.7,.25,1)`;
+    const ease = (r===2 && tense) ? 'cubic-bezier(.3,.55,.08,1)' : 'cubic-bezier(.2,.7,.25,1)';
+    s.style.transition = `transform ${D[r]}ms ${ease}`;
     s.style.transform = 'translateY(0)';
     setTimeout(()=>{
       s.style.transition = 'none'; s.style.transform = '';
       s.innerHTML = `<div class="cell">${coin(sym)}</div>`;
       sfx.stop(r);
-      if(++done===3){ sfx.spinEnd(); finish(win, !!p.sym); }
-    }, d);
+      done++;
+      if(done===1) say(`第一枚：${sym}`);
+      if(done===2){
+        if(tense){
+          say('就差最後一枚…');
+          $('r2').classList.add('tense'); $('cab').classList.add('shake');
+          setTimeout(()=>$('cab').classList.remove('shake'), 800);
+          sfx.roll(D[2]-D[1]-150);
+        } else say('最後一枚…');
+      }
+      if(done===3){ $('r2').classList.remove('tense'); sfx.spinEnd(); finish(win, !!p.sym); }
+    }, D[r]);
   });
 }
 
+/* 儀式三：拆紅包 */
 function finish(win, three){
   $('reels').classList.remove('spinning');
-  if(three) document.querySelectorAll('.reel').forEach(r=>r.classList.add('hit'));
+  if(three){
+    document.querySelectorAll('.reel').forEach(r=>r.classList.add('hit'));
+    $('rays').classList.add('on'); sfx.gong();
+    $('left').textContent = `三枚「${win.sym}」！`;
+  } else $('left').textContent = '開運紅包來了！';
   $('cab').classList.add('go');
   setTimeout(()=>{
-    busy = false; render();
-    $('mCoin').className = 'coin seal' + (win.sym==='囍' ? ' red' : '');
-    $('mCoin').textContent = win.sym;
+    const fl = $('flash'); fl.classList.remove('go'); fl.offsetWidth; fl.classList.add('go');
+    $('mCoin').className = 'coin seal'; $('mCoin').textContent = '福';
     $('mLv').textContent = '恭喜抽中 ' + win.lv;
     $('mTitle').textContent = win.title;
     $('mNote').textContent = win.note || ''; $('mNote').hidden = !win.note;
     $('mCode').textContent = win.code;
+    const env = $('env'); env.className = 'card sealed drop';
+    env.dataset.big = ['頭獎','二獎'].includes(win.lv) ? '1' : '';
+    env.dataset.sym = win.sym;
     $('modal').classList.add('show');
-    $('mClose').focus();
-    shower();
-    sfx.win(['頭獎','二獎'].includes(win.lv));
-  }, reduce ? 100 : 700);
+    sfx.whoosh();
+    $('openEnv').focus();
+  }, reduce ? 100 : (three ? 1800 : 1100));
+}
+function openEnvelope(){
+  const env = $('env');
+  if(!env.classList.contains('sealed')) return;
+  sfx.tear();
+  env.classList.remove('sealed','drop'); env.classList.add('open');
+  const seal = $('mCoin'), sym = env.dataset.sym;
+  seal.classList.add('flip');
+  setTimeout(()=>{ seal.className = 'coin seal flip' + (sym==='囍' ? ' red' : ''); seal.textContent = sym; }, reduce ? 0 : 350);
+  setTimeout(()=>seal.classList.remove('flip'), 750);
+  setTimeout(()=>{ shower(); sfx.crackers(); sfx.win(!!env.dataset.big); busy = false; render(); }, reduce ? 0 : 300);
+  setTimeout(()=>$('mClose').focus(), reduce ? 0 : 900);
 }
 
 function shower(){
@@ -398,11 +522,13 @@ function shower(){
 }
 
 $('snd').onclick = () => { soundOn = !soundOn; try{ localStorage.setItem('gm-sound', soundOn?'1':'0'); }catch(e){} renderSnd(); if(soundOn && audio()) tone(880,0,.15,'triangle',.15); };
-$('pull').onclick = spin;
-$('lever').onclick = spin;
-$('mClose').onclick = () => { $('modal').classList.remove('show'); $('cab').classList.remove('go'); $('mine').scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'}); };
-$('reset').onclick = () => { st = {used:0, wins:[]}; save(); $('cab').classList.remove('go'); document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit')); render(); };
-addEventListener('keydown', e => { if(e.key==='Escape' && $('modal').classList.contains('show')) $('mClose').click(); });
+$('pull').onclick = ritual;
+$('lever').onclick = ritual;
+$('wishGo').onclick = wishDone;
+$('openEnv').onclick = openEnvelope;
+$('mClose').onclick = () => { $('modal').classList.remove('show'); $('cab').classList.remove('go'); $('rays').classList.remove('on'); document.body.classList.remove('ritual'); $('mine').scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'}); };
+$('reset').onclick = () => { st = {used:0, wins:[]}; save(); $('cab').classList.remove('go'); $('rays').classList.remove('on'); document.body.classList.remove('ritual'); document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit')); render(); };
+addEventListener('keydown', e => { if(e.key==='Escape' && $('modal').classList.contains('show') && $('env').classList.contains('open')) $('mClose').click(); });
 
 renderSnd();
 render();
