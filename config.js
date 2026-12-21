@@ -6,5 +6,5 @@
 window.GM_CONFIG = {
   SUPABASE_URL: '',     // Supabase → Project Settings → API 的 Project URL，例如 'https://xxxx.supabase.co'
   SUPABASE_KEY: '',     // 同一頁的 anon / publishable key（公開的，可以放在網頁裡；不要用 service_role / secret）
-  LINE_OA_URL: ''       // 官方帳號的加好友連結，例如 'https://lin.ee/xxxxxxx'
+  LINE_OA_URL: 'https://line.me/R/ti/p/@817bglal'   // 官方帳號的加好友連結（LINE ID：@817bglal）
 };
