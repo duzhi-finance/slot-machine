@@ -52,7 +52,7 @@ const url = CFG.LIFF_ID ? `https://liff.line.me/${CFG.LIFF_ID}?from=store` : sit
 document.getElementById('warn').hidden = !!CFG.LIFF_ID;
 try{
   const q = qrcode(0, 'M'); q.addData(url); q.make();
-  document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 0, scalable: true});
+  document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 4, scalable: true});
 }catch(e){ document.getElementById('qr').textContent = url; }
 document.getElementById('print').onclick = () => { try{ window.print(); }catch(e){} };
 }
