@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#5a0c15">
-<title>店員核銷｜新春開運拉霸</title>
+<title>抽獎紀錄｜新春開運拉霸</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <main>
   <div class="top">
-    <h1>店員核銷<small>光美 新春開運拉霸</small></h1>
+    <h1>抽獎紀錄<small>光美 新春開運拉霸</small></h1>
     <button class="ghost" id="logout" hidden>登出</button>
   </div>
 
@@ -72,10 +72,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="top"><h2>獎項狀況</h2><button class="ghost" id="reload" style="margin-top:24px">重新整理</button></div>
     <p id="summary" style="margin:0 0 12px"></p>
     <div class="stats" id="stats"></div>
+
+    <div id="localBox" hidden>
+      <h2>匯出／清除</h2>
+      <p style="margin:0 0 12px;opacity:.8">紀錄存在這台 iPad 的瀏覽器裡。建議每天按一次「下載 Excel」備份。</p>
+      <div class="row"><button id="csv">下載 Excel（CSV）</button><button class="ghost" id="wipe">清除全部紀錄</button></div>
+    </div>
   </section>
 </main>
 
 <script src="config.js"></script>
+<script src="local-db.js"></script>
 <script>
 {
 const CFG = window.GM_CONFIG || {};
@@ -84,7 +91,9 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let pin = '';
 try { pin = sessionStorage.getItem('gm-staff-pin') || ''; } catch(e){}
 
+const REMOTE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY);
 async function rpc(fn, args){
+  if(!REMOTE) return window.GM_LOCAL.rpc(fn, args);
   const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST',
     headers:{apikey:CFG.SUPABASE_KEY, 'Content-Type':'application/json', ...(/^eyJ/.test(CFG.SUPABASE_KEY) ? {Authorization:'Bearer '+CFG.SUPABASE_KEY} : {})},
     body: JSON.stringify(args)});
@@ -95,7 +104,6 @@ const fmt = t => t ? new Date(t).toLocaleString('zh-TW', {month:'numeric', day:'
 function msg(id, text, kind){ const m = $(id); m.textContent = text; m.className = 'msg' + (kind ? ' '+kind : ''); }
 
 async function login(){
-  if(!CFG.SUPABASE_URL){ msg('loginMsg', '還沒設定資料庫（config.js），請先完成設定。', 'bad'); return; }
   msg('loginMsg', '確認中…');
   try{
     const r = await rpc('staff_stats', {p_pin: pin});
@@ -106,7 +114,7 @@ async function login(){
   }catch(e){ msg('loginMsg', '連線失敗，請稍後再試。', 'bad'); }
 }
 function showStats(r){
-  $('summary').textContent = `共 ${r.total} 人抽獎（來店 ${r.store} 人）` + (r.open ? '' : '｜活動目前已暫停');
+  $('summary').textContent = (REMOTE ? `共 ${r.total} 人抽獎（來店 ${r.store} 人）` : `這台 iPad 共 ${r.total} 人抽獎`) + (r.open ? '' : '｜活動目前已暫停');
   $('stats').innerHTML = r.prizes.map(p => {
     const cap = p.stock == null ? '不限' : p.stock;
     const pct = p.stock ? Math.min(100, p.given / p.stock * 100) : 0;
@@ -162,6 +170,19 @@ $('rows').onclick = e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.code) redeem(b.dataset.code);
   if(b.dataset.undo) redeem(b.dataset.undo, true);
+};
+$('localBox').hidden = REMOTE;
+$('csv').onclick = () => {
+  const b = new Blob([window.GM_LOCAL.csv()], {type: 'text/csv'});
+  const u = URL.createObjectURL(b), l = document.createElement('a');
+  l.href = u; l.download = '光美抽獎紀錄-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+};
+$('wipe').onclick = () => {
+  let ok = false;
+  try{ ok = window.prompt('這會刪掉這台 iPad 上全部 ' + window.GM_LOCAL.count() + ' 筆抽獎紀錄，而且無法復原。\n確定要刪除，請輸入「刪除」') === '刪除'; }catch(e){}
+  if(!ok) return;
+  window.GM_LOCAL.clear(); stats(); find(); msg('findMsg', '已清除全部紀錄', 'ok');
 };
 if(pin) login();
 }

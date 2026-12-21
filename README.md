@@ -8,18 +8,23 @@
 | `https://duzhi-finance.github.io/slot-machine/qr.html` | 來店 QR Code（放 iPad 或列印） |
 | `https://duzhi-finance.github.io/slot-machine/staff.html` | 店員核銷（要店員密碼） |
 
-## 兩種模式
+## 用法（店內 iPad 模式，不用設定資料庫）
 
-- **示範模式**（`config.js` 沒填時）：每支手機各自抽，沒有份數限制，用來看畫面和流程。
-- **正式模式**（`config.js` 填好 Supabase 兩項時）：
-  - 客人要輸入**開運通關碼**才能抽。通關碼寫在光美官方 LINE 的歡迎訊息裡，加好友才拿得到
-  - **一支手機號碼只能抽一次**（換手機、換瀏覽器都一樣）
-  - 每個獎可以設**份數上限**，送完就不會再抽到，全部送完顯示「獎品已全部送完」
-  - 兌換碼存在資料庫，店員在核銷頁用兌換碼、手機或姓名查詢並確認兌換，同一個獎不能領兩次
-  - 線上抽和來店掃碼抽分開統計
-  - 通關碼可能被好友轉傳給別人；兌換時可以請客人出示 LINE 好友畫面
+1. 櫃檯 iPad 打開抽獎頁 `https://duzhi-finance.github.io/slot-machine/`（建議「加入主畫面」）
+2. 已經是光美 LINE 好友的客人：出示 LINE 給店員看 → 在 iPad 填姓名、手機 → 勾選 → 抽獎
+3. 還沒加的客人：用手機掃 iPad 上（或列印海報 `qr.html`、`docs/line-qr-poster.png`）的 QR Code 加好友
+4. 抽完按「換下一位抽獎」
+5. 紀錄：同一台 iPad 打開 `staff.html`（頁尾「紀錄」），密碼在 `config.js` 的 `STAFF_PIN`（預設 8888）
+   - 可以查詢姓名／手機／兌換碼、確認兌換、下載 Excel（CSV）
+   - 紀錄只存在這台 iPad 的瀏覽器裡，**請每天下載一次備份**；不要清除 Safari 的網站資料
+6. 一支手機號碼只能抽一次；酒精噴霧 50 份送完就不會再抽到（都是以這台 iPad 的紀錄為準）
+7. 改獎項、份數、密碼：編輯 `config.js`
 
-## 正式模式設定步驟
+## 進階：雲端資料庫模式（選用）
+
+填好 `config.js` 的 SUPABASE_URL、SUPABASE_KEY 後，改用雲端資料庫：客人可以用自己的手機在家抽，要輸入 LINE 歡迎訊息裡的通關碼。
+
+## 雲端資料庫設定步驟
 
 ### 一、資料庫（Supabase，免費）
 

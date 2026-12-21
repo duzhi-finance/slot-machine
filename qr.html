@@ -47,7 +47,14 @@ h1{margin:12px 0 0;font:900 clamp(40px,8vw,76px)/1.1 "Noto Serif TC",serif;lette
 {
 const CFG = window.GM_CONFIG || {};
 const site = new URL('./', location.href).href;
-const url = site + '?from=store';
+const REMOTE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY);
+// iPad 模式：QR Code 直接加光美官方 LINE 好友；雲端模式：連到抽獎頁
+const url = (!REMOTE && CFG.LINE_OA_URL) ? CFG.LINE_OA_URL : site + '?from=store';
+if(!REMOTE && CFG.LINE_OA_URL){
+  document.querySelector('h1').textContent = '加入光美官方 LINE';
+  document.querySelector('.sub').textContent = '加好友，就能來櫃檯抽新春開運拉霸！每拉必中';
+  document.querySelector('.steps').innerHTML = '<li><b>1</b>用手機相機掃描</li><li><b>2</b>加入光美官方帳號</li><li><b>3</b>出示給店員，來抽一把</li>';
+}
 try{
   const q = qrcode(0, 'M'); q.addData(url); q.make();
   document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 4, scalable: true});

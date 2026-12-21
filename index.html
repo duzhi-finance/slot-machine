@@ -131,7 +131,7 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .ticket .cl{font:500 13px/1 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.3em;padding-left:.3em}
 .ticket .cd{margin:8px 0 0;font:700 27px/1.2 "Noto Serif TC",serif;color:#fff6e0;letter-spacing:.22em;padding-left:.22em}
 .gate{margin:16px 0 0;padding:18px 16px;border-radius:16px;text-align:center;background:rgba(0,0,0,.22);border:1px solid rgba(232,194,122,.45)}
-.gate[hidden]{display:none}
+.gate[hidden],.gate [hidden]{display:none!important}
 .gate p{margin:0 0 12px;font:500 16px/1.7 "Noto Serif TC",serif;color:var(--cream)}
 .gate .line{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 16px 10px 12px;border-radius:18px;background:linear-gradient(160deg,#22d36b,#06b84d 55%,#049a40);color:#fff;text-align:left;text-decoration:none;box-shadow:0 5px 0 #037a33,0 10px 22px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35);overflow:hidden;transition:transform .12s,box-shadow .12s}
 .gate .line::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);animation:lineShine 3.6s ease-in-out infinite}
@@ -156,6 +156,13 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .gate .go{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(#f3d98f,#c9a14a);color:#5a0c15;font:900 20px/1 "Noto Serif TC",serif;letter-spacing:.2em;box-shadow:0 4px 0 #8a6a25}
 .gate .codehint{margin:-2px 0 14px;font:500 14px/1.7 "Noto Serif TC",serif;color:rgba(248,236,214,.85);text-align:center}
 .gate .codehint b{color:var(--gold)}
+.gate .lineqr{display:flex;align-items:center;gap:16px;padding:12px;border-radius:16px;background:#fff8ec;color:#3a0a10;text-align:left}
+.gate .lineqr .qr{flex:none;width:118px;height:118px;padding:6px;border-radius:10px;background:#fff;border:3px solid #06c755}
+.gate .lineqr .qr svg{display:block;width:100%;height:100%}
+.gate .lineqr p{margin:0;color:#3a0a10;text-align:left;font:700 17px/1.6 "Noto Sans TC",sans-serif}
+.gate .lineqr b{color:#06a148}
+.gate .lineqr span{font:500 13px "Noto Sans TC",sans-serif;opacity:.75}
+.foot-link{color:inherit;opacity:.5;margin-left:8px}
 .gate .err{min-height:1.4em;margin:10px 0 0;color:#ffd0c8;font-size:14px}
 .gate .again{margin-top:10px;min-height:44px;width:100%;border-radius:12px;border:1px solid rgba(232,194,122,.6);background:none;color:var(--gold);font:500 15px "Noto Serif TC",serif}
 .pull[hidden]{display:none}
@@ -287,10 +294,12 @@ body.ritual .rays{opacity:.35}
             <span class="tx"><span class="t1">加入光美官方 LINE</span><span class="t2" id="oaId">搜尋 ID：@817bglal</span></span>
             <span class="go2" aria-hidden="true">›</span>
           </a>
+          <div class="lineqr" id="lineQr" hidden><div class="qr" id="lineQrImg"></div><p>還沒加好友？<br>用<b>手機</b>掃描加入<br><span>LINE ID：@817bglal</span></p></div>
           <p class="friend">已經是好友？<b>不用再加</b>，直接看第 2 步</p>
-          <p class="step s2"><b>2</b>填資料與通關碼，一支手機抽一次</p>
+          <p class="step s2" id="s2"><b>2</b>填姓名與手機，一支手機抽一次</p>
           <input type="text" id="fName" placeholder="姓名" autocomplete="name" maxlength="30" aria-label="姓名">
           <input type="tel" id="fPhone" placeholder="手機號碼 09xxxxxxxx" autocomplete="tel" inputmode="numeric" maxlength="13" aria-label="手機號碼">
+          <label class="chk" id="chkWrap"><input type="checkbox" id="fOk">已出示光美官方 LINE 好友給店員看</label>
           <input type="text" id="fCode" placeholder="開運通關碼" autocomplete="off" maxlength="30" aria-label="開運通關碼">
           <p class="codehint">加好友後，光美會傳<b>通關碼</b>給你<br>已經是好友？在聊天室傳「<b>抽獎</b>」就會收到</p>
           <button class="go" id="fGo">開始抽獎</button>
@@ -313,7 +322,7 @@ body.ritual .rays{opacity:.35}
   <button class="test" id="reset" hidden>測試用：重新抽</button>
 </main>
 <svg class="plum br" viewBox="0 0 300 200" aria-hidden="true" id="plumB"></svg>
-<footer>光美 · 新春快樂 · 活動內容以現場公告為準</footer>
+<footer>光美 · 新春快樂 · 活動內容以現場公告為準<a class="foot-link" href="staff.html">紀錄</a></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="card sealed" id="env">
@@ -343,6 +352,8 @@ body.ritual .rays{opacity:.35}
 <div class="flash" id="flash" aria-hidden="true"></div>
 
 <script src="config.js"></script>
+<script src="local-db.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script>
 {
 /* ===================== 活動設定：只要改這一段 =====================
@@ -371,7 +382,8 @@ const SOUND = true;                    // 一開始聲音是否開啟（客人�
    上面的 PRIZES 只用在示範模式；正式模式的獎項以資料庫為準
 ================================================================ */
 const CFG = window.GM_CONFIG || {};
-const ONLINE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY);
+const REMOTE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY);   // 雲端資料庫
+const ONLINE = REMOTE || !!window.GM_LOCAL;                // 否則用 iPad 本機紀錄（local-db.js）
 const FROM = new URLSearchParams(location.search).get('from') === 'store' ? 'store' : 'online';
 let ready = !ONLINE, isOpen = true, soldOut = false;
 let me = null;                         // {name, phone}：填過的姓名與手機
@@ -643,6 +655,7 @@ addEventListener('keydown', e => { if(e.key==='Escape' && $('modal').classList.c
 
 /* ---------- 正式模式：LINE 登入與資料庫 ---------- */
 async function rpc(fn, args){
+  if(!REMOTE) return window.GM_LOCAL.rpc(fn, args);
   const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST',
     headers:{apikey:CFG.SUPABASE_KEY, 'Content-Type':'application/json', ...(/^eyJ/.test(CFG.SUPABASE_KEY) ? {Authorization:'Bearer '+CFG.SUPABASE_KEY} : {})},
     body: JSON.stringify(args||{})});
@@ -671,12 +684,20 @@ async function boot(){
 }
 function forget(){ me = null; try{ localStorage.removeItem(KEY+'-me'); }catch(e){} }
 if(CFG.LINE_OA_URL) $('addFriend').href = CFG.LINE_OA_URL;
+if(REMOTE){ $('chkWrap').hidden = true; $('s2').innerHTML = '<b>2</b>填資料與通關碼，一支手機抽一次'; }
+else{
+  // iPad 模式：顯示加好友 QR Code 給客人用手機掃，不用輸入通關碼
+  $('fCode').hidden = true; document.querySelector('.codehint').hidden = true;
+  if(CFG.LINE_OA_URL && window.qrcode){
+    try{ const q = qrcode(0, 'M'); q.addData(CFG.LINE_OA_URL); q.make(); $('lineQrImg').innerHTML = q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); $('lineQr').hidden = false; $('addFriend').hidden = true; }catch(e){}
+  }
+}
 $('addFriend').onclick = e => { if(!CFG.LINE_OA_URL){ e.preventDefault(); $('fErr').textContent = '（示範模式：還沒設定官方 LINE 連結）'; } };
 $('gate').onsubmit = e => {
   e.preventDefault();
   const name = $('fName').value.trim(), phone = okPhone($('fPhone').value);
   const code = $('fCode').value.trim();
-  const err = !name ? '請填寫姓名' : !phone ? '手機號碼格式不對，請填 09 開頭的 10 碼' : !code ? '請輸入通關碼（加入光美官方 LINE 就會收到）' : '';
+  const err = !name ? '請填寫姓名' : !phone ? '手機號碼格式不對，請填 09 開頭的 10 碼' : REMOTE && !code ? '請輸入通關碼（加入光美官方 LINE 就會收到）' : !REMOTE && !$('fOk').checked ? '請先出示光美官方 LINE 好友給店員看，再勾選' : '';
   $('fErr').textContent = err;
   if(err) return;
   me = {name, phone, code};
