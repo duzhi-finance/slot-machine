@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5a0c15">
+<title>來店掃碼抽獎｜新春開運拉霸</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e8c27a;--hi:#fff1c9;--foil:linear-gradient(100deg,#b8873f 0%,#f7dc9a 22%,#fff5d6 32%,#e0b468 48%,#a8762f 62%,#f2d08a 80%,#c9974a 100%)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;color:#f8ecd6;font:18px/1.6 "Noto Serif TC",serif;text-align:center;
+  background:radial-gradient(ellipse 90% 60% at 50% 0,#8c1c26,transparent 70%),radial-gradient(ellipse at 50% 120%,#1e0307,transparent 60%),#5a0c15}
+.brand{margin:0;color:var(--gold);font-size:15px;letter-spacing:.35em}
+h1{margin:12px 0 0;font:900 clamp(40px,8vw,76px)/1.1 "Noto Serif TC",serif;letter-spacing:.05em;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a060c)}
+.sub{margin:10px 0 28px;font-size:clamp(18px,2.6vw,24px)}
+.frame{display:inline-block;padding:6px;border-radius:28px;background:var(--foil);box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.qr{background:#fff;border-radius:22px;padding:clamp(14px,2.5vw,24px);width:min(78vw,420px)}
+.qr svg{display:block;width:100%;height:auto}
+.steps{display:flex;justify-content:center;gap:clamp(10px,3vw,28px);flex-wrap:wrap;margin:30px 0 0;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:10px;font-size:clamp(16px,2.2vw,20px)}
+.steps b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font-size:17px}
+.warn{max-width:520px;margin:20px auto 0;padding:14px 18px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(232,194,122,.4);font-size:16px}
+.print{margin-top:22px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(232,194,122,.6);background:none;color:var(--gold);font:inherit;font-size:15px;cursor:pointer}
+@media print{body{background:#fff;color:#5a0c15}.print{display:none}h1{color:#7a1420;background:none;filter:none}.brand,.steps b{color:#7a1420;border-color:#7a1420}}
+</style>
+</head>
+<body>
+<div>
+  <p class="brand">光 美 GUĀNG MĚI</p>
+  <h1>新春開運拉霸</h1>
+  <p class="sub">用 LINE 掃描，加好友就能抽！每拉必中</p>
+  <div class="frame"><div class="qr" id="qr" role="img" aria-label="抽獎 QR Code"></div></div>
+  <ol class="steps">
+    <li><b>1</b>打開 LINE 掃描</li>
+    <li><b>2</b>加入光美官方帳號</li>
+    <li><b>3</b>許願、拉一把</li>
+  </ol>
+  <p class="warn" id="warn" hidden>還沒填好 config.js 的 LIFF ID，現在的 QR Code 連到一般網址（示範模式）。</p>
+  <button class="print" id="print">列印這張海報</button>
+</div>
+<script src="vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const CFG = window.GM_CONFIG || {};
+const site = new URL('./', location.href).href;
+const url = CFG.LIFF_ID ? `https://liff.line.me/${CFG.LIFF_ID}?from=store` : site + '?from=store';
+document.getElementById('warn').hidden = !!CFG.LIFF_ID;
+try{
+  const q = qrcode(0, 'M'); q.addData(url); q.make();
+  document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 0, scalable: true});
+}catch(e){ document.getElementById('qr').textContent = url; }
+document.getElementById('print').onclick = () => { try{ window.print(); }catch(e){} };
+}
+</script>
+</body>
+</html>

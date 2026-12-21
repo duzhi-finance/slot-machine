@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5a0c15">
+<title>店員核銷｜新春開運拉霸</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#5a0c15;--bg2:#2f050b;--gold:#e8c27a;--hi:#fff1c9;--ink:#f8ecd6;--ok:#3ccf7a;--bad:#ff9b9b}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;background:radial-gradient(ellipse 90% 50% at 50% 0,#8c1c26,transparent 70%),var(--bg)}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0;font:900 30px/1.2 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.06em}
+h1 small{display:block;font:500 14px "Noto Sans TC";color:var(--ink);opacity:.7;letter-spacing:0;margin-top:4px}
+h2{margin:30px 0 12px;font:900 20px "Noto Serif TC",serif;color:var(--gold)}
+.box{background:rgba(0,0,0,.22);border:1px solid rgba(232,194,122,.35);border-radius:16px;padding:16px}
+input{width:100%;min-height:52px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(232,194,122,.6);background:#2a0509;color:var(--hi);font:700 20px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em}
+input:focus{outline:3px solid var(--gold);outline-offset:1px}
+button{font:inherit;cursor:pointer;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:linear-gradient(180deg,#fff0c4,#ecc777 45%,#c99441);color:#6e0f18;font-weight:700}
+button.ghost{background:none;border:1px solid rgba(232,194,122,.6);color:var(--gold);font-weight:500}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 220px}
+.msg{min-height:1.6em;margin:10px 0 0;font-weight:500}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.stat{background:rgba(0,0,0,.22);border:1px solid rgba(232,194,122,.3);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:900 17px "Noto Serif TC",serif;color:var(--hi)}
+.stat .n{font:700 26px/1.2 "Noto Serif TC",serif;color:var(--gold)}
+.stat small{display:block;font-size:13px;opacity:.75}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;border:1px solid currentColor}
+.list{display:grid;gap:10px;margin-top:12px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:rgba(0,0,0,.22);border:1px solid rgba(232,194,122,.3);border-radius:14px;padding:14px 16px}
+.card.done{opacity:.6}
+.card .code{font:700 21px/1.2 "Noto Serif TC",serif;color:var(--hi);letter-spacing:.08em;white-space:nowrap}
+#q{text-transform:uppercase}
+.card .pz{font:900 17px "Noto Serif TC",serif;color:var(--gold)}
+.card small{display:block;font-size:13px;opacity:.75}
+.card .act{grid-row:span 3;display:grid;gap:6px;justify-items:end}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>店員核銷<small>光美 新春開運拉霸</small></h1>
+    <button class="ghost" id="logout" hidden>登出</button>
+  </div>
+
+  <section id="login" class="box" style="margin-top:20px">
+    <label for="pin" style="display:block;margin-bottom:8px">請輸入店員密碼</label>
+    <div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"><button id="go">登入</button></div>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </section>
+
+  <section id="app" hidden>
+    <h2>核銷兌換碼</h2>
+    <div class="box">
+      <div class="row"><input id="q" placeholder="輸入兌換碼或 LINE 名稱" autocapitalize="characters" autocomplete="off"><button id="find">查詢</button></div>
+      <p class="msg" id="findMsg" role="status"></p>
+      <div class="list" id="rows"></div>
+    </div>
+
+    <div class="top"><h2>獎項狀況</h2><button class="ghost" id="reload" style="margin-top:24px">重新整理</button></div>
+    <p id="summary" style="margin:0 0 12px"></p>
+    <div class="stats" id="stats"></div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+{
+const CFG = window.GM_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pin = '';
+try { pin = sessionStorage.getItem('gm-staff-pin') || ''; } catch(e){}
+
+async function rpc(fn, args){
+  const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST',
+    headers:{apikey:CFG.SUPABASE_KEY, Authorization:'Bearer '+CFG.SUPABASE_KEY, 'Content-Type':'application/json'},
+    body: JSON.stringify(args)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+const fmt = t => t ? new Date(t).toLocaleString('zh-TW', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+function msg(id, text, kind){ const m = $(id); m.textContent = text; m.className = 'msg' + (kind ? ' '+kind : ''); }
+
+async function login(){
+  if(!CFG.SUPABASE_URL){ msg('loginMsg', '還沒設定資料庫（config.js），請先完成設定。', 'bad'); return; }
+  msg('loginMsg', '確認中…');
+  try{
+    const r = await rpc('staff_stats', {p_pin: pin});
+    if(r.status !== 'ok'){ pin = ''; msg('loginMsg', '密碼不對，請再試一次。', 'bad'); return; }
+    try { sessionStorage.setItem('gm-staff-pin', pin); } catch(e){}
+    $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
+    showStats(r); $('q').focus(); find();
+  }catch(e){ msg('loginMsg', '連線失敗，請稍後再試。', 'bad'); }
+}
+function showStats(r){
+  $('summary').textContent = `共 ${r.total} 人抽獎（來店 ${r.store} 人）` + (r.open ? '' : '｜活動目前已暫停');
+  $('stats').innerHTML = r.prizes.map(p => {
+    const cap = p.stock == null ? '不限' : p.stock;
+    const pct = p.stock ? Math.min(100, p.given / p.stock * 100) : 0;
+    return `<div class="stat"><b>${esc(p.lv)}・${esc(p.title)}</b><span class="n">${p.given}</span> <small>已抽出／上限 ${cap}${p.stock!=null && p.given>=p.stock ? '（已送完）' : ''}</small><small>已兌換 ${p.redeemed}</small>${p.stock ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>`;
+  }).join('');
+}
+async function stats(){ try{ const r = await rpc('staff_stats', {p_pin: pin}); if(r.status==='ok') showStats(r); }catch(e){} }
+
+async function find(){
+  const q = $('q').value.trim();
+  try{
+    const r = await rpc('staff_find', {p_pin: pin, p_q: q});
+    if(r.status !== 'ok') return logout();
+    msg('findMsg', r.rows.length ? (q ? `找到 ${r.rows.length} 筆` : '最近的抽獎紀錄') : (q ? '找不到這個兌換碼或名稱' : '還沒有人抽獎'), r.rows.length || !q ? '' : 'bad');
+    $('rows').innerHTML = r.rows.map(d => `<div class="card${d.redeemed_at ? ' done' : ''}">
+      <span class="code">${esc(d.code)}</span>
+      <span class="act">${d.redeemed_at
+        ? `<span class="pill" style="color:var(--ok)">已兌換 ${fmt(d.redeemed_at)}</span><button class="ghost" data-undo="${esc(d.code)}">取消兌換</button>`
+        : `<button data-code="${esc(d.code)}">確認兌換</button>`}</span>
+      <span class="pz">${esc(d.lv)}・${esc(d.title)}</span>
+      <small>${esc(d.name)}｜${d.channel === 'store' ? '來店抽' : '線上抽'}｜${fmt(d.at)}</small>
+    </div>`).join('');
+  }catch(e){ msg('findMsg', '連線失敗，請稍後再試。', 'bad'); }
+}
+async function redeem(code, undo){
+  if(undo && !confirmBox(`確定要取消 ${code} 的兌換紀錄嗎？`)) return;
+  try{
+    const r = await rpc('staff_redeem', {p_pin: pin, p_code: code, p_undo: !!undo});
+    if(r.status === 'ok') msg('findMsg', undo ? `已取消 ${code} 的兌換` : `${code} 兌換完成：${r.draw.lv}・${r.draw.title}`, 'ok');
+    else if(r.status === 'already_redeemed') msg('findMsg', `${code} 已經兌換過了（${fmt(r.draw.redeemed_at)}）`, 'bad');
+    else if(r.status === 'not_found') msg('findMsg', '找不到這個兌換碼', 'bad');
+    else return logout();
+    const keep = $('findMsg').textContent, kind = $('findMsg').className.replace('msg','').trim();
+    await find(); stats();
+    msg('findMsg', keep, kind);
+  }catch(e){ msg('findMsg', '連線失敗，請稍後再試。', 'bad'); }
+}
+// confirm() may be blocked in some in-app browsers; fall back to allowing the action
+function confirmBox(t){ try{ const v = window.confirm(t); return v !== false; }catch(e){ return true; } }
+function logout(){
+  pin = ''; try { sessionStorage.removeItem('gm-staff-pin'); } catch(e){}
+  $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true; $('pin').value = '';
+  msg('loginMsg', '');
+}
+
+$('go').onclick = () => { pin = $('pin').value.trim(); login(); };
+$('pin').onkeydown = e => { if(e.key === 'Enter') $('go').click(); };
+$('find').onclick = find;
+$('q').onkeydown = e => { if(e.key === 'Enter') find(); };
+$('reload').onclick = () => { stats(); find(); };
+$('logout').onclick = logout;
+$('rows').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.code) redeem(b.dataset.code);
+  if(b.dataset.undo) redeem(b.dataset.undo, true);
+};
+if(pin) login();
+}
+</script>
+</body>
+</html>

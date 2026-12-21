@@ -130,6 +130,16 @@ main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:40px 16px
 .ticket .cut{height:0;border-top:1.5px dashed rgba(232,194,122,.55);margin:22px -6px 18px}
 .ticket .cl{font:500 13px/1 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.3em;padding-left:.3em}
 .ticket .cd{margin:8px 0 0;font:700 27px/1.2 "Noto Serif TC",serif;color:#fff6e0;letter-spacing:.22em;padding-left:.22em}
+.gate{margin:16px 0 0;padding:18px 16px;border-radius:16px;text-align:center;background:rgba(0,0,0,.22);border:1px solid rgba(232,194,122,.45)}
+.gate[hidden]{display:none}
+.gate p{margin:0 0 12px;font:500 16px/1.7 "Noto Serif TC",serif;color:var(--cream)}
+.gate .line{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:#06c755;color:#fff;font:700 18px/1 "Noto Sans TC",sans-serif;text-decoration:none;box-shadow:0 4px 0 #04913e}
+.gate .again{margin-top:10px;min-height:44px;width:100%;border-radius:12px;border:1px solid rgba(232,194,122,.6);background:none;color:var(--gold);font:500 15px "Noto Serif TC",serif}
+.pull[hidden]{display:none}
+.list li.out{opacity:.45}
+.list .chip.out{color:#ffd0d0;border-color:rgba(255,208,208,.6)}
+.ticket .who{margin:8px 0 0;font:500 14px/1.4 "Noto Serif TC",serif;color:var(--gold);letter-spacing:.1em}
+.ticket .done{display:inline-block;margin:10px 0 0;padding:2px 12px;border-radius:999px;border:1px solid rgba(255,208,208,.7);color:#ffd0d0;font:700 14px "Noto Serif TC",serif;letter-spacing:.1em}
 .ticket .how{margin:12px 0 0;font-size:14px;color:rgba(248,236,214,.8)}
 .code{display:inline-block;margin:12px 0 8px;padding:8px 18px;border-radius:12px;background:#2a0509;border:1.5px dashed var(--gold);font:700 22px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--gold-hi)}
 
@@ -246,6 +256,11 @@ body.ritual .rays{opacity:.35}
         <div class="dots" id="dots"></div>
         <div class="window"><div class="reels" id="reels"></div><div class="payline" aria-hidden="true"></div></div>
         <button class="pull" id="pull">拉一把</button>
+        <div class="gate" id="gate" hidden>
+          <p>加入「光美」官方 LINE 好友<br>就能參加新春開運拉霸！</p>
+          <a class="line" id="addFriend" href="#" target="_blank" rel="noopener">加入光美官方 LINE</a>
+          <button class="again" id="recheck">我加好了，開始抽獎</button>
+        </div>
         <p class="left" id="left" role="status" aria-live="polite"></p>
         <button class="snd" id="snd" aria-pressed="true"></button>
       </div>
@@ -292,6 +307,7 @@ body.ritual .rays{opacity:.35}
 </div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 
+<script src="config.js"></script>
 <script>
 {
 /* ===================== 活動設定：只要改這一段 =====================
@@ -301,7 +317,7 @@ body.ritual .rays{opacity:.35}
    sym   轉輪上顯示的字（三格一樣就是中這個獎）；null = 三格不同
    w     中獎機率（%）：全部加起來 100
 ================================================================== */
-const PRIZES = [
+let PRIZES = [
   {lv:'頭獎', title:'外泌體臉部保養', note:'價值 $3,500・90 分鐘', sym:'光', w:1},
   {lv:'二獎', title:'外泌體養髮',     note:'價值 $3,500・90 分鐘', sym:'美', w:4},
   {lv:'三獎', title:'耳燭',           note:'',            sym:'福', w:20},
@@ -315,17 +331,24 @@ const SHOW_ODDS = false;               // 獎項一覽要不要顯示機率
 const TEST_MODE = true;                // 測試用重新抽按鈕；正式上線改成 false
 const KEY = 'gm-cny-2027';             // 換新活動時改一下，大家就能重新抽
 const SOUND = true;                    // 一開始聲音是否開啟（客人可以自己關）
-/* ================================================================ */
-
+/* ================================================================
+   正式模式（LINE 好友限定、一人一次、份數上限）的連線設定在 config.js
+   上面的 PRIZES 只用在示範模式；正式模式的獎項以資料庫為準
+================================================================ */
+const CFG = window.GM_CONFIG || {};
+const ONLINE = !!(CFG.LIFF_ID && CFG.SUPABASE_URL && CFG.SUPABASE_KEY);
+const FROM = new URLSearchParams(location.search).get('from') === 'store' ? 'store' : 'online';
+let token = null, ready = !ONLINE, isFriend = !ONLINE, isOpen = true, soldOut = false;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SYMS = [...new Set(PRIZES.map(p=>p.sym).filter(Boolean)), '囍'];
+let SYMS = [...new Set(PRIZES.map(p=>p.sym).filter(Boolean)), '囍'];
 const coin = (s, extra='') => `<div class="coin${s==='囍'?' red':''}${extra}">${s}</div>`;
 const pick = a => a[Math.floor(Math.random()*a.length)];
-const total = PRIZES.reduce((a,p)=>a+p.w,0);
+let total = PRIZES.reduce((a,p)=>a+(p.w||0),0);
 
 let st = {used:0, wins:[]};
-try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
+try { if(!ONLINE) Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
 let busy = false;
 let soundOn = SOUND;
 try { const v = localStorage.getItem('gm-sound'); if(v!==null) soundOn = v==='1'; } catch(e){}
@@ -387,9 +410,12 @@ $('fl').innerHTML = [[70,148,9,'#f7c6cf'],[132,86,11,'#fbe2e6'],[180,136,8,'#f19
 $('plumB').innerHTML = $('plumSrc').innerHTML.replace('id="fl"','');
 $('dots').innerHTML = Array.from({length:11},(_,i)=>`<i style="animation-delay:${i*.12}s"></i>`).join('');
 $('reels').innerHTML = [0,1,2].map(r=>`<div class="reel" id="r${r}"><div class="strip" id="s${r}"><div class="cell">${coin(['光','福','美'][r])}</div></div></div>`).join('');
-$('list').innerHTML = PRIZES.map((p,i)=>`<li${i===0?' class="top"':''}>${coin(p.sym||p.icon||'囍')}<span class="lv">${p.lv}</span><span class="t"><span class="nm">${p.title}</span>${p.note?`<span class="chips">${p.note.split('・').map(x=>`<span class="chip${/價值|\$/.test(x)?' v':''}">${x}</span>`).join('')}</span>`:''}${SHOW_ODDS?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
+function renderList(){
+  $('list').innerHTML = PRIZES.map((p,i)=>`<li class="${i===0?'top':''}${p.sold_out?' out':''}">${coin(esc(p.sym||p.icon||'囍'))}<span class="lv">${esc(p.lv)}</span><span class="t"><span class="nm">${esc(p.title)}</span><span class="chips">${(p.note?p.note.split('・'):[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}${p.sold_out?'<span class="chip out">已送完</span>':''}</span>${SHOW_ODDS&&!ONLINE?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
+}
+renderList();
 $('terms').textContent = TERMS;
-$('reset').hidden = !TEST_MODE;
+$('reset').hidden = !TEST_MODE || ONLINE;
 
 function drawPrize(){
   let x = Math.random()*total;
@@ -410,18 +436,23 @@ function makeCode(){
 
 function render(){
   const left = SPINS - st.used;
-  $('pull').disabled = $('lever').disabled = busy || left<=0;
-  $('left').innerHTML = busy ? '好運轉動中…' : left>0 ? `你還有 <b>${left}</b> 次機會` : '機會用完囉，感謝參加！';
+  const gated = ready && !isFriend && left>0;
+  $('gate').hidden = !gated;
+  $('pull').hidden = gated;
+  $('pull').disabled = $('lever').disabled = busy || left<=0 || !ready || gated || !isOpen || soldOut;
+  $('left').innerHTML = !ready ? '連線中…' : busy ? '好運轉動中…' : left<=0 ? '機會用完囉，感謝參加！'
+    : !isOpen ? '活動已結束，感謝參與！' : soldOut ? '獎品已全部送完，感謝參與！' : gated ? '' : `你還有 <b>${left}</b> 次機會`;
   const m = $('mine');
   m.hidden = !st.wins.length || busy;          // 紅包拆開前不先揭曉
-  const chips = n => n ? `<div class="chips">${n.split('・').map(x=>`<span class="chip">${x}</span>`).join('')}</div>` : '';
-  m.innerHTML = st.wins.map(w=>`<div class="ticket"><p class="head">新春開運兌換券</p>${coin(w.sym||'囍')}<p class="lv">${w.lv}</p><p class="nm">${w.title}</p>${chips(w.note)}<div class="cut"></div><p class="cl">兌換碼</p><p class="cd">${w.code}</p><p class="how">請截圖此畫面，到店出示兌換</p></div>`).join('');
+  const chips = n => n ? `<div class="chips">${n.split('・').map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>` : '';
+  m.innerHTML = st.wins.map(w=>`<div class="ticket"><p class="head">新春開運兌換券</p>${coin(esc(w.sym||'囍'))}<p class="lv">${esc(w.lv)}</p><p class="nm">${esc(w.title)}</p>${chips(w.note)}${w.name?`<p class="who">得獎人：${esc(w.name)}</p>`:''}<div class="cut"></div><p class="cl">兌換碼</p><p class="cd">${esc(w.code)}</p>${w.redeemed_at?'<p class="done">已兌換</p>':'<p class="how">請截圖此畫面，到店出示兌換</p>'}</div>`).join('');
 }
 
 /* 儀式一：許願 */
 let breathT = null;
 function ritual(){
-  if(busy || st.used>=SPINS) return;
+  if(busy || st.used>=SPINS || !ready || !isOpen || soldOut) return;
+  if(!isFriend){ render(); return; }
   audio(); sfx.chime();
   const w = $('wish'); w.classList.remove('out'); w.classList.add('show');
   let i = 0; $('breath').textContent = '吸氣';
@@ -434,15 +465,35 @@ function wishDone(){
   const w = $('wish'); w.classList.add('out');
   setTimeout(()=>w.classList.remove('show','out'), reduce ? 0 : 600);
   document.body.classList.add('ritual');
-  setTimeout(spin, reduce ? 0 : 500);
+  if(!ONLINE){ setTimeout(()=>spin(localDraw()), reduce ? 0 : 500); return; }
+  busy = true; render(); $('left').textContent = '好運連線中…';
+  rpc('draw', {p_token: token, p_channel: FROM}).then(r => {
+    busy = false;
+    if(r.status==='ok') return setTimeout(()=>spin(r.draw), reduce ? 0 : 300);
+    document.body.classList.remove('ritual');
+    if(r.status==='already'){ st.used = 1; st.wins = [r.draw]; render(); $('left').textContent = '你已經抽過囉！兌換券在下方'; return; }
+    if(r.status==='not_friend') isFriend = false;
+    if(r.status==='closed') isOpen = false;
+    if(r.status==='sold_out') soldOut = true;
+    render();
+  }).catch(err => {
+    busy = false; document.body.classList.remove('ritual'); render();
+    $('left').textContent = '連線不穩，請再按一次「拉一把」';
+    console.error(err);
+  });
+}
+
+/* 示範模式：在手機上自己抽 */
+function localDraw(){
+  const p = drawPrize();
+  return {lv:p.lv, title:p.title, note:p.note||'', sym:p.sym||p.icon||'囍', three:!!p.sym, code:makeCode(), at:Date.now()};
 }
 
 /* 儀式二：轉動與懸念 */
-function spin(){
+function spin(win){
   if(busy || st.used>=SPINS) return;
   busy = true;
-  const p = drawPrize(), f = faces(p);
-  const win = {lv:p.lv, title:p.title, note:p.note||'', sym:p.sym||p.icon||'囍', code:makeCode(), at:Date.now()};
+  const f = faces({sym: win.three ? win.sym : null});
   st.used++; st.wins.push(win); save();          // saved before the reels stop, so reloading can't re-roll
   render();
   const say = t => { $('left').textContent = t; };
@@ -480,7 +531,7 @@ function spin(){
           sfx.roll(D[2]-D[1]-150);
         } else say('最後一枚…');
       }
-      if(done===3){ $('r2').classList.remove('tense'); sfx.spinEnd(); finish(win, !!p.sym); }
+      if(done===3){ $('r2').classList.remove('tense'); sfx.spinEnd(); finish(win, !!win.three); }
     }, D[r]);
   });
 }
@@ -549,8 +600,51 @@ $('mClose').onclick = () => { $('modal').classList.remove('show'); $('cab').clas
 $('reset').onclick = () => { st = {used:0, wins:[]}; save(); $('cab').classList.remove('go'); $('rays').classList.remove('on'); document.body.classList.remove('ritual'); document.querySelectorAll('.reel').forEach(r=>r.classList.remove('hit')); render(); };
 addEventListener('keydown', e => { if(e.key==='Escape' && $('modal').classList.contains('show') && $('env').classList.contains('open')) $('mClose').click(); });
 
+/* ---------- 正式模式：LINE 登入與資料庫 ---------- */
+async function rpc(fn, args){
+  const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST',
+    headers:{apikey:CFG.SUPABASE_KEY, Authorization:'Bearer '+CFG.SUPABASE_KEY, 'Content-Type':'application/json'},
+    body: JSON.stringify(args||{})});
+  const body = await r.json().catch(()=>null);
+  if(!r.ok){ const e = new Error((body && body.message) || ('HTTP '+r.status)); e.code = body && body.message; throw e; }
+  return body;
+}
+function loadScript(src){ return new Promise((ok, no)=>{ const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
+function usePrizes(list){
+  PRIZES = list.map(p=>({...p, w:0}));
+  SYMS = [...new Set(PRIZES.map(p=>p.sym).filter(Boolean)), '囍'];
+  renderList();
+}
+async function refresh(){
+  const [list, me] = await Promise.all([rpc('prize_list'), rpc('my_draw', {p_token: token})]);
+  usePrizes(list);
+  soldOut = list.length>0 && list.every(p=>p.sold_out);
+  isFriend = me.is_friend; isOpen = me.open;
+  if(me.draw){ st.used = 1; st.wins = [me.draw]; } else { st.used = 0; st.wins = []; }
+  ready = true; render();
+}
+async function boot(){
+  if(!ONLINE) return;
+  if(CFG.LINE_OA_URL) $('addFriend').href = CFG.LINE_OA_URL;
+  render();
+  try{
+    await loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js');
+    await liff.init({liffId: CFG.LIFF_ID});
+    if(!liff.isLoggedIn()){ liff.login({redirectUri: location.href}); return; }
+    token = liff.getAccessToken();
+    await refresh();
+  }catch(err){
+    console.error(err);
+    if(/invalid_token/.test(err.code||'') && window.liff){ liff.logout(); liff.login({redirectUri: location.href}); return; }
+    $('left').textContent = '連線失敗，請重新整理頁面再試一次';
+  }
+}
+$('recheck').onclick = () => { $('left').textContent = '確認中…'; refresh().catch(()=>{ $('left').textContent = '連線不穩，請再試一次'; }); };
+$('addFriend').onclick = e => { if(!CFG.LINE_OA_URL){ e.preventDefault(); return; } if(window.liff && liff.isInClient && liff.isInClient()){ e.preventDefault(); liff.openWindow({url: CFG.LINE_OA_URL, external: false}); } };
+
 renderSnd();
 render();
+boot();
 
 // 離線與「加到主畫面」：只有放在正式網址（https）時才會啟用
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
