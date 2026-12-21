@@ -22,14 +22,16 @@
 
 ### 一、資料庫（Supabase，免費）
 
-1. 到 <https://supabase.com> 註冊（可以用 Google 帳號），按 **New project**
+1. 到 <https://supabase.com> 註冊（用 GitHub 帳號或 Email），按 **New project**
    - Name：`guangmei-lucky`（隨意）
    - Region：**Northeast Asia (Tokyo)**
    - Database Password：自己設一組並記下來
 2. 建好後，左邊選 **SQL Editor** → **New query** → 把 `setup.sql` 整份貼上 → 按 **Run**
+   （可以打開 `https://duzhi-finance.github.io/slot-machine/setup.html` 按「複製全部設定」）
 3. 左邊 **Project Settings → API**，記下：
    - **Project URL**（`https://xxxx.supabase.co`）
-   - **anon public** key（很長一串，這把是公開的，可以放網頁）
+   - **anon public** key（`eyJ` 開頭的長字串），或新版的 **Publishable key**（`sb_publishable_` 開頭）。兩種都可以，都是公開的
+   - ⚠️ 不要用 **service_role** 或 **Secret key**，那是私密金鑰
 
 ### 二、LINE
 

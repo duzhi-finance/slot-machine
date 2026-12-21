@@ -86,7 +86,7 @@ try { pin = sessionStorage.getItem('gm-staff-pin') || ''; } catch(e){}
 
 async function rpc(fn, args){
   const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST',
-    headers:{apikey:CFG.SUPABASE_KEY, Authorization:'Bearer '+CFG.SUPABASE_KEY, 'Content-Type':'application/json'},
+    headers:{apikey:CFG.SUPABASE_KEY, 'Content-Type':'application/json', ...(/^eyJ/.test(CFG.SUPABASE_KEY) ? {Authorization:'Bearer '+CFG.SUPABASE_KEY} : {})},
     body: JSON.stringify(args)});
   if(!r.ok) throw new Error('HTTP '+r.status);
   return r.json();

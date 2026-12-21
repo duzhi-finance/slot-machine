@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>複製資料庫設定｜新春開運拉霸</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#3d0910;color:#f8ecd6;font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 40px}
+h1{margin:0 0 6px;font-size:24px;color:#e8c27a}
+p{margin:0 0 16px}
+button{min-height:56px;width:100%;border:0;border-radius:14px;background:linear-gradient(180deg,#fff0c4,#ecc777 45%,#c99441);color:#6e0f18;font:700 20px/1 inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{min-height:1.6em;margin:10px 0 16px;font-weight:700;color:#3ccf7a}
+pre{margin:0;max-height:55vh;overflow:auto;padding:14px;border-radius:12px;background:#1d0307;border:1px solid rgba(232,194,122,.35);font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+  <h1>複製資料庫設定</h1>
+  <p>按下面的按鈕，整份設定就會複製好，再到 Supabase 的 SQL Editor 貼上、按 Run。</p>
+  <button id="copy" disabled>載入中…</button>
+  <p id="msg" role="status"></p>
+  <pre id="sql"></pre>
+</main>
+<script>
+{
+const sql = document.getElementById('sql'), btn = document.getElementById('copy'), msg = document.getElementById('msg');
+fetch('setup.sql', {cache: 'no-store'}).then(r => r.text()).then(t => {
+  sql.textContent = t; btn.disabled = false; btn.textContent = '複製全部設定';
+}).catch(() => { btn.textContent = '載入失敗，請重新整理'; });
+btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(sql.textContent); msg.textContent = '已複製！到 Supabase 的 SQL Editor 貼上就好。'; }
+  catch(e){
+    const r = document.createRange(); r.selectNodeContents(sql);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    msg.textContent = '已幫你選取全部文字，請按「拷貝」。';
+  }
+};
+}
+</script>
+</body>
+</html>
