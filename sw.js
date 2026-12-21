@@ -1,5 +1,5 @@
 // 離線快取：改了 index.html 之後，把 VERSION 數字加一，客人下次打開就會拿到新版
-const VERSION = 'gm-cny-v13';
+const VERSION = 'gm-cny-v14';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
