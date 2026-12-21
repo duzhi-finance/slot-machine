@@ -129,6 +129,9 @@ h2::after{transform:scaleX(-1)}
 .list .lv{font:900 19px "Noto Serif TC",serif;color:var(--gold)}
 .list .t{font-size:17px;line-height:1.45}
 .list .pct{display:block;font-size:13px;opacity:.6}
+.list .note{display:block;font-size:14px;color:var(--gold)}
+.card .note{margin:4px 0 0;color:#ffe8c2;font-size:15px}
+.mine .note{margin:2px 0 0;color:var(--gold);font-size:15px}
 .terms{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.2);font-size:15px;line-height:1.7;color:rgba(248,236,214,.85)}
 .test{display:block;margin:28px auto 0;min-height:44px;padding:0 18px;border:1px dashed rgba(232,194,122,.6);border-radius:10px;background:none;color:var(--gold);font-size:14px}
 footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif TC",serif;color:rgba(232,194,122,.7);padding:28px 16px calc(40px + env(safe-area-inset-bottom));letter-spacing:.1em}
@@ -201,6 +204,7 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
     <div class="coin seal" id="mCoin"></div>
     <p class="kicker" id="mLv"></p>
     <h3 id="mTitle"></h3>
+    <p class="note" id="mNote"></p>
     <div class="code" id="mCode"></div>
     <p class="how">請截圖此畫面，到店出示兌換</p>
     <button class="pull" id="mClose">收下紅包</button>
@@ -212,15 +216,16 @@ footer{position:relative;z-index:2;text-align:center;font:500 13px "Noto Serif T
 /* ===================== 活動設定：只要改這一段 =====================
    lv    獎項名稱
    title 獎品內容
+   note  補充說明（價值、時間），不需要就留空 ''
    sym   轉輪上顯示的字（三格一樣就是中這個獎）；null = 三格不同
    w     中獎機率（%）：全部加起來 100
 ================================================================== */
 const PRIZES = [
-  {lv:'頭獎', title:'免費一堂冬日亮膚季課程', sym:'光', w:1},
-  {lv:'二獎', title:'水晶盤浴體驗一次',       sym:'美', w:4},
-  {lv:'三獎', title:'升級軟膜',               sym:'福', w:20},
-  {lv:'四獎', title:'消費折 $100',            sym:'春', w:30},
-  {lv:'普獎', title:'送精油酒精噴霧',         sym:null, w:45, icon:'囍'}
+  {lv:'頭獎', title:'外泌體臉部保養', note:'價值 $3,500', sym:'光', w:1},
+  {lv:'二獎', title:'外泌體頭皮保養', note:'價值 $3,500', sym:'美', w:4},
+  {lv:'三獎', title:'耳燭',           note:'',            sym:'福', w:20},
+  {lv:'四獎', title:'水晶盤浴',       note:'',            sym:'春', w:30},
+  {lv:'普獎', title:'光美酒精噴霧',   note:'',            sym:null, w:45, icon:'囍'}
 ];
 const SPINS = 1;                       // 每支手機可以拉幾次
 const TERMS = '兌換期限 2027/2/15 – 3/31，需事先預約。以上獎項與期限為示意內容，可再修改。';
@@ -294,7 +299,7 @@ $('fl').innerHTML = [[70,148,9,'#f7c6cf'],[132,86,11,'#fbe2e6'],[180,136,8,'#f19
 $('plumB').innerHTML = $('plumSrc').innerHTML.replace('id="fl"','');
 $('dots').innerHTML = Array.from({length:11},(_,i)=>`<i style="animation-delay:${i*.12}s"></i>`).join('');
 $('reels').innerHTML = [0,1,2].map(r=>`<div class="reel" id="r${r}"><div class="strip" id="s${r}"><div class="cell">${coin(['光','福','美'][r])}</div></div></div>`).join('');
-$('list').innerHTML = PRIZES.map((p,i)=>`<li${i===0?' class="top"':''}>${coin(p.sym||p.icon||'囍')}<span class="lv">${p.lv}</span><span class="t">${p.title}${SHOW_ODDS?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
+$('list').innerHTML = PRIZES.map((p,i)=>`<li${i===0?' class="top"':''}>${coin(p.sym||p.icon||'囍')}<span class="lv">${p.lv}</span><span class="t">${p.title}${p.note?`<span class="note">${p.note}</span>`:''}${SHOW_ODDS?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
 $('terms').textContent = TERMS;
 $('reset').hidden = !TEST_MODE;
 
@@ -319,14 +324,14 @@ function render(){
   $('left').innerHTML = busy ? '好運轉動中…' : left>0 ? `你還有 <b>${left}</b> 次機會` : '機會用完囉，感謝參加！';
   const m = $('mine');
   m.hidden = !st.wins.length;
-  m.innerHTML = st.wins.map(w=>`<p class="k">你抽中的是</p><p class="p">${w.lv}・${w.title}</p><div class="code">${w.code}</div><small>請截圖此畫面，到店出示兌換</small>`).join('<hr style="border:0;border-top:1px solid rgba(232,194,122,.3);margin:18px 0">');
+  m.innerHTML = st.wins.map(w=>`<p class="k">你抽中的是</p><p class="p">${w.lv}・${w.title}</p>${w.note?`<p class="note">${w.note}</p>`:''}<div class="code">${w.code}</div><small>請截圖此畫面，到店出示兌換</small>`).join('<hr style="border:0;border-top:1px solid rgba(232,194,122,.3);margin:18px 0">');
 }
 
 function spin(){
   if(busy || st.used>=SPINS) return;
   busy = true;
   const p = drawPrize(), f = faces(p);
-  const win = {lv:p.lv, title:p.title, sym:p.sym||p.icon||'囍', code:makeCode(), at:Date.now()};
+  const win = {lv:p.lv, title:p.title, note:p.note||'', sym:p.sym||p.icon||'囍', code:makeCode(), at:Date.now()};
   st.used++; st.wins.push(win); save();          // saved before the reels stop, so reloading can't re-roll
   render();
   sfx.pull(); setTimeout(sfx.spinStart, reduce?0:200);
@@ -365,6 +370,7 @@ function finish(win, three){
     $('mCoin').textContent = win.sym;
     $('mLv').textContent = '恭喜抽中 ' + win.lv;
     $('mTitle').textContent = win.title;
+    $('mNote').textContent = win.note || ''; $('mNote').hidden = !win.note;
     $('mCode').textContent = win.code;
     $('modal').classList.add('show');
     $('mClose').focus();
