@@ -127,9 +127,13 @@ h2::after{transform:scaleX(-1)}
 .list li.top{background:linear-gradient(100deg,rgba(232,194,122,.24),rgba(232,194,122,.06));border-color:var(--gold);box-shadow:0 0 24px rgba(232,194,122,.15)}
 .list .coin{width:56px;font-size:25px;box-shadow:0 4px 8px rgba(0,0,0,.3),inset 0 -3px 6px rgba(130,80,25,.45)}
 .list .lv{font:900 19px "Noto Serif TC",serif;color:var(--gold)}
-.list .t{font-size:17px;line-height:1.45}
+.list .t{display:block}
+.list .nm{display:block;font:900 21px/1.35 "Noto Serif TC",serif;color:#fff6e0;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.list li.top .nm{background:var(--foil);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 6s linear infinite;font-size:23px}
+.list .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.list .chip{display:inline-flex;align-items:center;min-height:24px;padding:1px 10px;border-radius:999px;border:1px solid rgba(232,194,122,.55);background:rgba(232,194,122,.1);color:var(--gold);font:500 13px/1.4 "Noto Sans TC",sans-serif;white-space:nowrap}
+.list .chip.v{border:0;background:linear-gradient(180deg,#fff0c4,#e2b867);color:#6e0f18;font-weight:700}
 .list .pct{display:block;font-size:13px;opacity:.6}
-.list .note{display:block;font-size:14px;color:var(--gold)}
 .card .note{margin:4px 0 0;color:#ffe8c2;font-size:15px}
 .mine .note{margin:2px 0 0;color:var(--gold);font-size:15px}
 .terms{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.2);font-size:15px;line-height:1.7;color:rgba(248,236,214,.85)}
@@ -369,7 +373,7 @@ $('fl').innerHTML = [[70,148,9,'#f7c6cf'],[132,86,11,'#fbe2e6'],[180,136,8,'#f19
 $('plumB').innerHTML = $('plumSrc').innerHTML.replace('id="fl"','');
 $('dots').innerHTML = Array.from({length:11},(_,i)=>`<i style="animation-delay:${i*.12}s"></i>`).join('');
 $('reels').innerHTML = [0,1,2].map(r=>`<div class="reel" id="r${r}"><div class="strip" id="s${r}"><div class="cell">${coin(['光','福','美'][r])}</div></div></div>`).join('');
-$('list').innerHTML = PRIZES.map((p,i)=>`<li${i===0?' class="top"':''}>${coin(p.sym||p.icon||'囍')}<span class="lv">${p.lv}</span><span class="t">${p.title}${p.note?`<span class="note">${p.note}</span>`:''}${SHOW_ODDS?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
+$('list').innerHTML = PRIZES.map((p,i)=>`<li${i===0?' class="top"':''}>${coin(p.sym||p.icon||'囍')}<span class="lv">${p.lv}</span><span class="t"><span class="nm">${p.title}</span>${p.note?`<span class="chips">${p.note.split('・').map(x=>`<span class="chip${/價值|\$/.test(x)?' v':''}">${x}</span>`).join('')}</span>`:''}${SHOW_ODDS?`<span class="pct">機率 ${Math.round(p.w/total*1000)/10}%</span>`:''}</span></li>`).join('');
 $('terms').textContent = TERMS;
 $('reset').hidden = !TEST_MODE;
 
