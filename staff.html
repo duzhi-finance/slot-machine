@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <section id="app" hidden>
     <h2>核銷兌換碼</h2>
     <div class="box">
-      <div class="row"><input id="q" placeholder="輸入兌換碼或 LINE 名稱" autocapitalize="characters" autocomplete="off"><button id="find">查詢</button></div>
+      <div class="row"><input id="q" placeholder="兌換碼、手機或姓名" autocapitalize="characters" autocomplete="off"><button id="find">查詢</button></div>
       <p class="msg" id="findMsg" role="status"></p>
       <div class="list" id="rows"></div>
     </div>
@@ -120,14 +120,14 @@ async function find(){
   try{
     const r = await rpc('staff_find', {p_pin: pin, p_q: q});
     if(r.status !== 'ok') return logout();
-    msg('findMsg', r.rows.length ? (q ? `找到 ${r.rows.length} 筆` : '最近的抽獎紀錄') : (q ? '找不到這個兌換碼或名稱' : '還沒有人抽獎'), r.rows.length || !q ? '' : 'bad');
+    msg('findMsg', r.rows.length ? (q ? `找到 ${r.rows.length} 筆` : '最近的抽獎紀錄') : (q ? '找不到符合的兌換碼、手機或姓名' : '還沒有人抽獎'), r.rows.length || !q ? '' : 'bad');
     $('rows').innerHTML = r.rows.map(d => `<div class="card${d.redeemed_at ? ' done' : ''}">
       <span class="code">${esc(d.code)}</span>
       <span class="act">${d.redeemed_at
         ? `<span class="pill" style="color:var(--ok)">已兌換 ${fmt(d.redeemed_at)}</span><button class="ghost" data-undo="${esc(d.code)}">取消兌換</button>`
         : `<button data-code="${esc(d.code)}">確認兌換</button>`}</span>
       <span class="pz">${esc(d.lv)}・${esc(d.title)}</span>
-      <small>${esc(d.name)}｜${d.channel === 'store' ? '來店抽' : '線上抽'}｜${fmt(d.at)}</small>
+      <small>${esc(d.name)}｜${esc(d.phone)}｜${d.channel === 'store' ? '來店抽' : '線上抽'}｜${fmt(d.at)}</small>
     </div>`).join('');
   }catch(e){ msg('findMsg', '連線失敗，請稍後再試。', 'bad'); }
 }

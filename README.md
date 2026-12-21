@@ -11,12 +11,13 @@
 ## 兩種模式
 
 - **示範模式**（`config.js` 沒填時）：每支手機各自抽，沒有份數限制，用來看畫面和流程。
-- **正式模式**（`config.js` 四個都填好）：
-  - 要用 LINE 登入，而且**加入光美官方帳號好友**才能抽
-  - **一個 LINE 帳號只能抽一次**（換手機、換瀏覽器都一樣）
+- **正式模式**（`config.js` 填好 Supabase 兩項時）：
+  - 客人先按「加入光美官方 LINE」，再填**姓名＋手機**、勾選「我已加入好友」才能抽
+  - **一支手機號碼只能抽一次**（換手機、換瀏覽器都一樣）
   - 每個獎可以設**份數上限**，送完就不會再抽到，全部送完顯示「獎品已全部送完」
-  - 兌換碼存在資料庫，店員在核銷頁確認兌換，同一個碼不能用兩次
+  - 兌換碼存在資料庫，店員在核銷頁用兌換碼、手機或姓名查詢並確認兌換，同一個獎不能領兩次
   - 線上抽和來店掃碼抽分開統計
+  - 是否真的加了 LINE 好友，網站無法自動檢查（那需要另外申請 LINE 開發者設定）；可以在兌換時請客人出示 LINE 好友畫面
 
 ## 正式模式設定步驟
 
@@ -25,42 +26,21 @@
 1. 到 <https://supabase.com> 註冊（用 GitHub 帳號或 Email），按 **New project**
    - Name：`guangmei-lucky`（隨意）
    - Region：**Northeast Asia (Tokyo)**
-   - Database Password：自己設一組並記下來
-2. 建好後，左邊選 **SQL Editor** → **New query** → 把 `setup.sql` 整份貼上 → 按 **Run**
-   （可以打開 `https://duzhi-finance.github.io/slot-machine/setup.html` 按「複製全部設定」）
-3. 左邊 **Project Settings → API**，記下：
+   - Database Password：按 **Generate a password**（之後用不到，不用記）
+2. 打開 `https://duzhi-finance.github.io/slot-machine/setup.html`，設一組**店員密碼**，按「複製全部設定」
+3. 回 Supabase，左邊選 **SQL Editor** → 貼上 → 按 **Run**
+4. 左邊 **Project Settings → API**（或 **Data API／API Keys**），把這兩個傳給工程師（或自己填進 `config.js`）：
    - **Project URL**（`https://xxxx.supabase.co`）
-   - **anon public** key（`eyJ` 開頭的長字串），或新版的 **Publishable key**（`sb_publishable_` 開頭）。兩種都可以，都是公開的
-   - ⚠️ 不要用 **service_role** 或 **Secret key**，那是私密金鑰
+   - **anon public** key（`eyJ` 開頭），或新版 **Publishable key**（`sb_publishable_` 開頭）。這是公開的
+   - ⚠️ 不要給 **service_role** 或 **Secret key**，那是私密金鑰
 
-### 二、LINE
+### 二、填設定
 
-1. **官方帳號**：在 LINE Official Account Manager → 設定 → **Messaging API** → 啟用，選一個 Provider（例如「光美」）
-2. 同一頁或「加入好友指南」取得**加好友連結**（`https://lin.ee/xxxxxxx`）
-3. 到 <https://developers.line.biz> 用同一個 LINE 帳號登入，在**同一個 Provider** 底下按 **Create a new channel → LINE Login**
-   - App types 勾 **Web app**
-4. 在這個 LINE Login channel：
-   - **Basic settings** → 記下 **Channel ID**；下方 **Linked LINE Official Account** 選光美官方帳號
-   - **LIFF** 分頁 → **Add**：
-     - Size：**Full**
-     - Endpoint URL：`https://duzhi-finance.github.io/slot-machine/`
-     - Scopes：勾 **profile**
-     - Add friend option：**On (Aggressive)**（登入時就會跳出加好友）
-     - 建好後記下 **LIFF ID**
-   - 最上面把 channel 狀態從 **Developing** 改成 **Published**（沒改的話只有測試人員能登入）
+編輯 `config.js`，填入 Supabase Project URL、key，以及官方帳號的**加好友連結**（`https://lin.ee/xxxxxxx`，在 LINE 官方帳號管理後台「加入好友指南」可以找到）
 
-### 三、填設定
+要改店員密碼：在 SQL Editor 執行 `update public.settings set staff_pin = '新密碼';`
 
-1. 在 Supabase SQL Editor 執行（換成你的資料）：
-
-   ```sql
-   update public.settings set line_channel_id = '你的 Channel ID', staff_pin = '店員密碼';
-   ```
-
-   店員密碼請設 6 碼以上，不要告訴客人。
-2. 編輯 `config.js`，填入 LIFF ID、Supabase Project URL、anon key、加好友連結
-
-### 四、設定份數上限
+### 三、設定份數上限
 
 在 Supabase 左邊 **Table Editor → prizes**，直接改：
 
@@ -77,7 +57,7 @@
 
 - **暫停／結束活動**：`update public.settings set is_open = false;`（要恢復改回 `true`）
 - **店員核銷**：打開 `staff.html`，輸入密碼，輸入客人的兌換碼 → 確認兌換。按錯了可以「取消兌換」
-- **來店抽獎**：iPad 打開 `qr.html` 放在櫃檯，或按「列印這張海報」。客人用自己的 LINE 掃描，跟線上共用同一份名單和獎品數量
+- **來店抽獎**：iPad 打開 `qr.html` 放在櫃檯，或按「列印這張海報」。客人用手機相機掃描；櫃檯 iPad 也可以直接打開抽獎頁讓客人抽，每位抽完按「換下一位抽獎」，跟線上共用同一份名單和獎品數量
 - Supabase 免費方案如果**連續 7 天沒人使用**會自動暫停，活動期間正常有人抽就不會；如果暫停了，到 Supabase 按 Restore 即可
 
 ## 檔案

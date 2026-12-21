@@ -14,6 +14,9 @@ h1{margin:0 0 6px;font-size:24px;color:#e8c27a}
 p{margin:0 0 16px}
 button{min-height:56px;width:100%;border:0;border-radius:14px;background:linear-gradient(180deg,#fff0c4,#ecc777 45%,#c99441);color:#6e0f18;font:700 20px/1 inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+label{display:block;margin:0 0 6px;font-weight:700;color:#e8c27a}
+input{display:block;width:100%;min-height:52px;margin:0 0 6px;padding:0 14px;border-radius:12px;border:1px solid rgba(232,194,122,.6);background:#fff8ec;color:#3a0a10;font:500 20px/1 inherit}
+.hint{font-size:14px;opacity:.8}
 #msg{min-height:1.6em;margin:10px 0 16px;font-weight:700;color:#3ccf7a}
 pre{margin:0;max-height:55vh;overflow:auto;padding:14px;border-radius:12px;background:#1d0307;border:1px solid rgba(232,194,122,.35);font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
 </style>
@@ -22,17 +25,29 @@ pre{margin:0;max-height:55vh;overflow:auto;padding:14px;border-radius:12px;backg
 <main>
   <h1>複製資料庫設定</h1>
   <p>按下面的按鈕，整份設定就會複製好，再到 Supabase 的 SQL Editor 貼上、按 Run。</p>
+  <label for="pin">1. 設一組店員核銷密碼</label>
+  <input id="pin" autocomplete="off" placeholder="例如 4～8 位數字">
+  <p class="hint">店員在核銷頁輸入這組密碼才能兌換。只存在你的資料庫，不會傳給別人。</p>
+  <label>2. 複製</label>
   <button id="copy" disabled>載入中…</button>
   <p id="msg" role="status"></p>
   <pre id="sql"></pre>
 </main>
 <script>
 {
-const sql = document.getElementById('sql'), btn = document.getElementById('copy'), msg = document.getElementById('msg');
+const sql = document.getElementById('sql'), pin = document.getElementById('pin'), btn = document.getElementById('copy'), msg = document.getElementById('msg');
+let base = '';
+function show(){
+  const v = pin.value.trim().replace(/'/g, "''");
+  sql.textContent = base + (v ? `\n-- 店員核銷密碼\nupdate public.settings set staff_pin = '${v}' where id = 1;\n` : '');
+}
+pin.oninput = show;
 fetch('setup.sql', {cache: 'no-store'}).then(r => r.text()).then(t => {
-  sql.textContent = t; btn.disabled = false; btn.textContent = '複製全部設定';
+  base = t; show(); btn.disabled = false; btn.textContent = '複製全部設定';
 }).catch(() => { btn.textContent = '載入失敗，請重新整理'; });
 btn.onclick = async () => {
+  if(!pin.value.trim()){ msg.style.color = '#ffb4a8'; msg.textContent = '請先在上面設一組店員密碼'; pin.focus(); return; }
+  msg.style.color = '';
   try { await navigator.clipboard.writeText(sql.textContent); msg.textContent = '已複製！到 Supabase 的 SQL Editor 貼上就好。'; }
   catch(e){
     const r = document.createRange(); r.selectNodeContents(sql);

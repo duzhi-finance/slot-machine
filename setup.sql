@@ -4,12 +4,9 @@
 --  重複執行也沒關係（不會清掉已經抽獎的資料）
 -- =====================================================================
 
-create extension if not exists http with schema extensions;
-
 -- ---------- 活動設定（只有一列）----------
 create table if not exists public.settings (
   id int primary key default 1 check (id = 1),
-  line_channel_id text not null default '',   -- LINE Login 的 Channel ID
   staff_pin text not null default '',         -- 店員核銷密碼
   is_open boolean not null default true       -- false = 活動暫停／結束
 );
@@ -40,11 +37,11 @@ select * from (values
 ) v
 where not exists (select 1 from public.prizes);
 
--- ---------- 抽獎紀錄：一個 LINE 帳號只能有一筆 ----------
+-- ---------- 抽獎紀錄：一支手機號碼只能有一筆 ----------
 create table if not exists public.draws (
   id bigserial primary key,
-  line_user_id text not null unique,
-  line_name text not null default '',
+  phone text not null unique,
+  name text not null default '',
   prize_id int not null references public.prizes(id),
   code text not null unique,
   channel text not null default 'online',     -- online = 線上，store = 來店掃碼
@@ -58,79 +55,48 @@ alter table public.prizes   enable row level security;
 alter table public.draws    enable row level security;
 revoke all on public.settings, public.prizes, public.draws from anon, authenticated;
 
--- BEGIN LINE CHECK -----------------------------------------------------
--- 向 LINE 確認：登入是真的、是哪個帳號、有沒有加官方帳號好友
-create or replace function public._line_user(p_token text, out user_id text, out name text, out is_friend boolean)
-language plpgsql security definer set search_path = public, extensions as $$
-declare
-  r extensions.http_response;
-  j jsonb;
-  cid text;
-begin
-  if p_token is null or p_token !~ '^[A-Za-z0-9._~+/=-]{20,}$' then raise exception 'invalid_token'; end if;
-  select line_channel_id into cid from public.settings where id = 1;
+-- 手機號碼整理成 09xxxxxxxx；格式不對回傳 null
+create or replace function public._phone(p text) returns text
+language sql immutable as $$
+  select case when d ~ '^09[0-9]{8}$' then d end
+  from (select regexp_replace(regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g'), '^8869', '09') as d) t
+$$;
 
-  select * into r from extensions.http_get('https://api.line.me/oauth2/v2.1/verify?access_token=' || p_token);
-  if r.status <> 200 then raise exception 'invalid_token'; end if;
-  j := r.content::jsonb;
-  if coalesce(j->>'client_id', '') <> cid then raise exception 'invalid_token'; end if;
-
-  select * into r from extensions.http(('GET', 'https://api.line.me/v2/profile',
-    array[extensions.http_header('Authorization', 'Bearer ' || p_token)], null, null)::extensions.http_request);
-  if r.status <> 200 then raise exception 'invalid_token'; end if;
-  j := r.content::jsonb;
-  user_id := j->>'userId';
-  name := coalesce(j->>'displayName', '');
-
-  select * into r from extensions.http(('GET', 'https://api.line.me/friendship/v1/status',
-    array[extensions.http_header('Authorization', 'Bearer ' || p_token)], null, null)::extensions.http_request);
-  is_friend := r.status = 200 and coalesce((r.content::jsonb->>'friendFlag')::boolean, false);
-end $$;
--- END LINE CHECK -------------------------------------------------------
-
-create or replace function public._draw_json(p_id bigint) returns jsonb
+create or replace function public._draw_json(p_id bigint, p_full boolean default true) returns jsonb
 language sql security definer set search_path = public as $$
   select jsonb_build_object(
     'lv', p.lv, 'title', p.title, 'note', p.note, 'sym', coalesce(p.sym, p.icon, '囍'),
-    'three', p.sym is not null, 'code', d.code, 'name', d.line_name,
-    'at', d.created_at, 'redeemed_at', d.redeemed_at)
+    'three', p.sym is not null, 'name', d.name, 'at', d.created_at, 'redeemed_at', d.redeemed_at)
+    || case when p_full then jsonb_build_object('code', d.code, 'phone', d.phone) else '{}'::jsonb end
   from public.draws d join public.prizes p on p.id = d.prize_id where d.id = p_id
 $$;
 
 -- ---------- 給抽獎頁用 ----------
 create or replace function public.prize_list() returns jsonb
 language sql security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-    'lv', lv, 'title', title, 'note', note, 'sym', sym, 'icon', icon,
-    'sold_out', stock is not null and given >= stock,
-    'left', case when stock is null then null else greatest(stock - given, 0) end
-  ) order by sort), '[]'::jsonb)
+  select jsonb_build_object(
+    'open', (select is_open from public.settings where id = 1),
+    'prizes', coalesce(jsonb_agg(jsonb_build_object(
+      'lv', lv, 'title', title, 'note', note, 'sym', sym, 'icon', icon,
+      'sold_out', stock is not null and given >= stock
+    ) order by sort), '[]'::jsonb))
   from public.prizes
 $$;
 
-create or replace function public.my_draw(p_token text) returns jsonb
-language plpgsql security definer set search_path = public as $$
-declare u record; did bigint;
-begin
-  select * into u from public._line_user(p_token);
-  select id into did from public.draws where line_user_id = u.user_id;
-  return jsonb_build_object(
-    'is_friend', u.is_friend, 'name', u.name,
-    'open', (select is_open from public.settings where id = 1),
-    'draw', case when did is null then null else public._draw_json(did) end);
-end $$;
-
-create or replace function public.draw(p_token text, p_channel text default 'online') returns jsonb
+create or replace function public.draw(p_phone text, p_name text, p_channel text default 'online') returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
-  u record; did bigint; total numeric; x numeric; chosen int; p record; c text;
+  ph text := public._phone(p_phone);
+  nm text := left(trim(coalesce(p_name, '')), 30);
+  did bigint; total numeric; x numeric; chosen int; p record; c text;
   chars constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 begin
-  select * into u from public._line_user(p_token);
+  if ph is null then return jsonb_build_object('status', 'bad_phone'); end if;
+  if nm = '' then return jsonb_build_object('status', 'bad_name'); end if;
 
-  select id into did from public.draws where line_user_id = u.user_id;
-  if did is not null then return jsonb_build_object('status', 'already', 'draw', public._draw_json(did)); end if;
-  if not u.is_friend then return jsonb_build_object('status', 'not_friend'); end if;
+  -- 這支手機抽過了：只告訴他抽到什麼，不給兌換碼（到店由店員用手機號碼查）
+  select id into did from public.draws where phone = ph;
+  if did is not null then return jsonb_build_object('status', 'already', 'draw', public._draw_json(did, false)); end if;
   if not (select is_open from public.settings where id = 1) then return jsonb_build_object('status', 'closed'); end if;
 
   -- 鎖住獎項，避免很多人同時抽時超過份數
@@ -151,13 +117,13 @@ begin
   end loop;
 
   begin
-    insert into public.draws (line_user_id, line_name, prize_id, code, channel)
-    values (u.user_id, u.name, chosen, c, case when p_channel = 'store' then 'store' else 'online' end)
+    insert into public.draws (phone, name, prize_id, code, channel)
+    values (ph, nm, chosen, c, case when p_channel = 'store' then 'store' else 'online' end)
     returning id into did;
     update public.prizes set given = given + 1 where id = chosen;
   exception when unique_violation then
-    select id into did from public.draws where line_user_id = u.user_id;
-    return jsonb_build_object('status', 'already', 'draw', public._draw_json(did));
+    select id into did from public.draws where phone = ph;
+    return jsonb_build_object('status', 'already', 'draw', public._draw_json(did, false));
   end;
   return jsonb_build_object('status', 'ok', 'draw', public._draw_json(did));
 end $$;
@@ -187,15 +153,16 @@ end $$;
 
 create or replace function public.staff_find(p_pin text, p_q text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare q text := trim(coalesce(p_q, ''));
+declare q text := trim(coalesce(p_q, '')); qd text := regexp_replace(coalesce(p_q, ''), '[^0-9]', '', 'g');
 begin
   if not public._staff_ok(p_pin) then return jsonb_build_object('status', 'bad_pin'); end if;
   return jsonb_build_object('status', 'ok', 'rows', (
     select coalesce(jsonb_agg(r order by r->>'at' desc), '[]'::jsonb) from (
       select public._draw_json(d.id) || jsonb_build_object('channel', d.channel) as r
       from public.draws d
-      where q = '' or d.code ilike '%' || q || '%' or d.line_name ilike '%' || q || '%'
-      order by d.created_at desc limit 30) t));
+      where q = '' or d.code ilike '%' || q || '%' or d.name ilike '%' || q || '%'
+         or (length(qd) >= 3 and d.phone like '%' || qd || '%')
+      order by d.created_at desc limit 50) t));
 end $$;
 
 create or replace function public.staff_redeem(p_pin text, p_code text, p_undo boolean default false) returns jsonb
@@ -217,11 +184,6 @@ end $$;
 
 -- 只開放這幾個函式給網頁呼叫
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function public.prize_list(), public.my_draw(text), public.draw(text, text),
+grant execute on function public.prize_list(), public.draw(text, text, text),
   public.staff_stats(text), public.staff_find(text, text), public.staff_redeem(text, text, boolean)
   to anon, authenticated;
-
--- =====================================================================
---  最後：填入你的設定（把引號裡換成你的資料後執行這一段）
--- =====================================================================
--- update public.settings set line_channel_id = '你的 LINE Login Channel ID', staff_pin = '店員密碼';

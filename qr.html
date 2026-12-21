@@ -32,14 +32,13 @@ h1{margin:12px 0 0;font:900 clamp(40px,8vw,76px)/1.1 "Noto Serif TC",serif;lette
 <div>
   <p class="brand">光 美 GUĀNG MĚI</p>
   <h1>新春開運拉霸</h1>
-  <p class="sub">用 LINE 掃描，加好友就能抽！每拉必中</p>
+  <p class="sub">手機掃描，加好友就能抽！每拉必中</p>
   <div class="frame"><div class="qr" id="qr" role="img" aria-label="抽獎 QR Code"></div></div>
   <ol class="steps">
-    <li><b>1</b>打開 LINE 掃描</li>
+    <li><b>1</b>用手機相機掃描</li>
     <li><b>2</b>加入光美官方帳號</li>
     <li><b>3</b>許願、拉一把</li>
   </ol>
-  <p class="warn" id="warn" hidden>還沒填好 config.js 的 LIFF ID，現在的 QR Code 連到一般網址（示範模式）。</p>
   <button class="print" id="print">列印這張海報</button>
 </div>
 <script src="vendor/qrcode.js"></script>
@@ -48,8 +47,7 @@ h1{margin:12px 0 0;font:900 clamp(40px,8vw,76px)/1.1 "Noto Serif TC",serif;lette
 {
 const CFG = window.GM_CONFIG || {};
 const site = new URL('./', location.href).href;
-const url = CFG.LIFF_ID ? `https://liff.line.me/${CFG.LIFF_ID}?from=store` : site + '?from=store';
-document.getElementById('warn').hidden = !!CFG.LIFF_ID;
+const url = site + '?from=store';
 try{
   const q = qrcode(0, 'M'); q.addData(url); q.make();
   document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 4, scalable: true});
