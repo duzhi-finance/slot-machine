@@ -539,7 +539,13 @@ render();
 
 // 離線與「加到主畫面」：只有放在正式網址（https）時才會啟用
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(()=>{}));
+  // 有新版本時自動重新整理一次（抽獎進行中不打斷）
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(reloaded || busy) return;
+    reloaded = true; location.reload();
+  });
 }
 }
 </script>
