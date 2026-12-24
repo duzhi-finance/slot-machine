@@ -18,9 +18,13 @@ h1{margin:0;font:900 30px/1.2 "Noto Serif TC",serif;color:var(--gold);letter-spa
 h1 small{display:block;font:500 14px "Noto Sans TC";color:var(--ink);opacity:.7;letter-spacing:0;margin-top:4px}
 h2{margin:30px 0 12px;font:900 20px "Noto Serif TC",serif;color:var(--gold)}
 .box{background:rgba(0,0,0,.22);border:1px solid rgba(232,194,122,.35);border-radius:16px;padding:16px}
-input{width:100%;min-height:52px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(232,194,122,.6);background:#2a0509;color:var(--hi);font:700 20px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em}
+input{width:100%;min-height:52px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(232,194,122,.6);background:#2a0509;color:var(--hi);font:700 20px/1 "Noto Serif TC",serif;letter-spacing:.12em}
+input::placeholder{color:rgba(232,194,122,.55);font:500 17px "Noto Serif TC",serif;letter-spacing:.2em}
+.lbl{display:block;margin-bottom:12px;font:700 18px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.2em}
+.note{margin:0 0 14px;padding:12px 16px;border-left:2px solid var(--gold);font:500 15px/1.8 "Noto Serif TC",serif;color:var(--ink);letter-spacing:.06em;opacity:.9}
+.note b{color:var(--gold)}
 input:focus{outline:3px solid var(--gold);outline-offset:1px}
-button{font:inherit;cursor:pointer;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:linear-gradient(180deg,#fff0c4,#ecc777 45%,#c99441);color:#6e0f18;font-weight:700}
+button{font:inherit;font-family:"Noto Serif TC",serif;letter-spacing:.12em;cursor:pointer;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:linear-gradient(180deg,#fff0c4,#ecc777 45%,#c99441);color:#6e0f18;font-weight:700}
 button.ghost{background:none;border:1px solid rgba(232,194,122,.6);color:var(--gold);font-weight:500}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -63,7 +67,7 @@ td .y{color:var(--ok)}
   </div>
 
   <section id="login" class="box" style="margin-top:20px">
-    <label for="pin" style="display:block;margin-bottom:8px">請輸入店員密碼</label>
+    <label for="pin" class="lbl">請輸入店員密碼</label>
     <div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"><button id="go">登入</button></div>
     <p class="msg" id="loginMsg" role="status"></p>
   </section>
@@ -76,7 +80,7 @@ td .y{color:var(--ok)}
 
     <h2>查詢／核銷</h2>
     <div class="box">
-      <div class="row"><input id="q" placeholder="兌換碼、手機或姓名" autocapitalize="characters" autocomplete="off"><button id="find">查詢</button></div>
+      <div class="row"><input id="q" placeholder="兌換碼・手機・姓名" autocapitalize="characters" autocomplete="off"><button id="find">查詢</button></div>
       <p class="msg" id="findMsg" role="status"></p>
       <div class="list" id="rows"></div>
     </div>
@@ -87,7 +91,7 @@ td .y{color:var(--ok)}
 
     <div id="localBox" hidden>
       <h2>匯出／清除</h2>
-      <p style="margin:0 0 12px;opacity:.8">紀錄存在這台 iPad 的瀏覽器裡。建議每天按一次「下載 Excel」備份。</p>
+      <p class="note">紀錄存在這台 iPad 的瀏覽器裡。<br>建議每天按一次<b>「下載 Excel」</b>備份。</p>
       <div class="row"><button id="csv">下載 Excel（CSV）</button><button class="ghost" id="wipe">清除全部紀錄</button></div>
     </div>
   </section>
