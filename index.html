@@ -321,8 +321,7 @@ body.ritual .rays{opacity:.35}
   <ul class="list" id="list"></ul>
   <p class="terms" id="terms"></p>
 
-  <!-- 正式上線前，把 TEST_MODE 改成 false，這顆按鈕就會消失 -->
-  <button class="test" id="reset" hidden>測試用：重新抽</button>
+  <button class="test" id="reset" hidden>換下一位抽獎</button>
 </main>
 <svg class="plum br" viewBox="0 0 300 200" aria-hidden="true" id="plumB"></svg>
 <footer>光美 · 新春快樂 · 活動內容以現場公告為準<a class="foot-link" href="staff.html">紀錄</a></footer>
@@ -377,12 +376,12 @@ const SPINS = 1;                       // 每支手機可以拉幾次
 const TERMS = '兌換需事先預約，詳情請洽光美。';   // 確定兌換期限後加在前面，例如「兌換期限 2027/2/15 – 3/31，」
 const CODE_PREFIX = 'GM';              // 兌換碼開頭
 const SHOW_ODDS = false;               // 獎項一覽要不要顯示機率
-const TEST_MODE = true;                // 測試用重新抽按鈕；正式上線改成 false
+const TEST_MODE = false;               // 正式上線
 const KEY = 'gm-cny-2027';             // 換新活動時改一下，大家就能重新抽
 const SOUND = true;                    // 一開始聲音是否開啟（客人可以自己關）
 /* ================================================================
    正式模式（一支手機一次、份數上限、店員核銷）的連線設定在 config.js
-   上面的 PRIZES 只用在示範模式；正式模式的獎項以資料庫為準
+   實際的獎項、份數、店員密碼在 config.js
 ================================================================ */
 const CFG = window.GM_CONFIG || {};
 const REMOTE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY);   // 雲端資料庫
@@ -493,7 +492,7 @@ function render(){
   $('gate').hidden = !gated;
   $('pull').hidden = gated;
   $('reset').hidden = ONLINE ? !(st.used>=SPINS && !busy) : !TEST_MODE;
-  $('reset').textContent = ONLINE ? '換下一位抽獎' : '測試用：重新抽';
+  $('reset').textContent = '換下一位抽獎';
   $('pull').disabled = $('lever').disabled = busy || left<=0 || !ready || gated || !isOpen || soldOut;
   $('left').innerHTML = !ready ? '連線中…' : busy ? '好運轉動中…' : left<=0 ? '機會用完囉，感謝參加！'
     : !isOpen ? '活動已結束，感謝參與！' : soldOut ? '獎品已全部送完，感謝參與！' : gated ? '' : `你還有 <b>${left}</b> 次機會`;
